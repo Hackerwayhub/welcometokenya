@@ -1,0 +1,40 @@
+def safari_booking_create(request, slug):
+    safari = get_object_or_404(SafariPackage, slug=slug, is_approved=True)
+
+    if request.method == 'POST':
+        form = SafariBookingForm(request.POST)
+        if form.is_valid():
+            booking = form.save(commit=False)
+            booking.safari = safari
+            if request.user.is_authenticated:
+                booking.user = request.user
+            booking.save()
+            # Increment count
+            SafariPackage.objects.filter(pk=safari.pk).update(
+                bookings_count=safari.bookings_count + 1
+            )
+            messages.success(
+                request,
+                f'Your booking request #{booking.booking_ref} has been received! '
+                f'We will contact you shortly.'
+            )
+            return redirect('safari_booking_success', booking_id=booking.pk)
+        else:
+            messages.error(request, 'Please fix the errors below.')
+    else:
+        initial = {}
+        if request.user.is_authenticated:
+            initial = {
+                'guest_name': (
+                    f"{request.user.first_name} {request.user.last_name}".strip()
+                    or request.user.username
+                ),
+                'guest_email': request.user.email,
+            }
+        form = SafariBookingForm(initial=initial)
+
+    context = {
+        'safari': safari,
+        'form': form,
+    }
+    return render(request, 'safaris/safari_booking_form.html', context)

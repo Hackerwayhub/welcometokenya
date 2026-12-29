@@ -1,0 +1,980 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_head %}
+  <meta name="robots" content="noindex, nofollow">
+  <title>Book {{ service_label }} — {{ service_obj.title }} | BnB.co.ke</title>
+{% endblock %}
+
+{% block content %}
+
+<style>
+:root {
+    --glass-white: rgba(255, 255, 255, 0.95);
+    --glass-light: rgba(255, 255, 255, 0.85);
+    --glass-medium: rgba(255, 255, 255, 0.75);
+    --glass-border: rgba(255, 255, 255, 0.25);
+    --glass-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+    --text-primary: #2d3748;
+    --text-secondary: #4a5568;
+    --text-muted: #718096;
+    --blur-intensity: blur(20px);
+    --border-radius: 20px;
+    /* Service accent — dynamically set below */
+    --service-accent: #8B6F2E;
+    --service-accent-dark: #6B531F;
+}
+
+/* Per-service accent colors */
+{% if service_type == 'transfer' %}
+:root { --service-accent: #1565C0; --service-accent-dark: #0D47A1; }
+{% elif service_type == 'sgr' %}
+:root { --service-accent: #00695C; --service-accent-dark: #004D40; }
+{% elif service_type == 'flight' %}
+:root { --service-accent: #283593; --service-accent-dark: #1A237E; }
+{% elif service_type == 'car_hire' %}
+:root { --service-accent: #6A1B9A; --service-accent-dark: #4A148C; }
+{% endif %}
+
+body {
+    background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+    min-height: 100vh;
+    padding: 20px;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: var(--text-primary);
+}
+
+.booking-container {
+    max-width: 900px;
+    margin: 2rem auto;
+    background: var(--glass-white);
+    backdrop-filter: var(--blur-intensity);
+    -webkit-backdrop-filter: var(--blur-intensity);
+    border-radius: var(--border-radius);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    overflow: hidden;
+    animation: fadeIn 0.8s ease-out;
+}
+
+.booking-header {
+    background: var(--glass-light);
+    padding: 2.5rem;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--glass-border);
+}
+.booking-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 20% 80%, rgba(255,255,255,0.8) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(255,255,255,0.6) 0%, transparent 50%);
+    z-index: 0;
+}
+.booking-header h1 {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+    position: relative;
+    z-index: 1;
+    font-weight: 700;
+    background: linear-gradient(135deg, #2d3748 0%, var(--service-accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.2;
+}
+.booking-header p {
+    font-size: 1rem;
+    color: var(--text-secondary);
+    position: relative;
+    z-index: 1;
+    margin: 0.3rem 0;
+}
+.service-meta-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 1rem;
+    position: relative;
+    z-index: 1;
+}
+.service-meta-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 50px;
+    background: rgba(0, 0, 0, 0.04);
+    color: var(--service-accent);
+    font-size: 0.85rem;
+    font-weight: 600;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+}
+.service-meta-chip i { font-size: 0.8rem; }
+
+.price-highlight {
+    display: inline-block;
+    background: var(--glass-medium);
+    backdrop-filter: blur(10px);
+    padding: 0.8rem 1.5rem;
+    border-radius: 50px;
+    margin-top: 1rem;
+    font-weight: 700;
+    font-size: 1.4rem;
+    color: var(--service-accent);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    position: relative;
+    z-index: 1;
+}
+
+.form-content {
+    padding: 2.5rem;
+    background: var(--glass-light);
+}
+
+/* Messages */
+.django-messages { margin-bottom: 2rem; animation: slideInDown 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55); }
+.alert-success-custom {
+    background: var(--glass-white);
+    backdrop-filter: blur(15px);
+    border-radius: 16px;
+    border: 1px solid var(--glass-border);
+    margin-bottom: 30px;
+    padding: 20px 25px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--glass-shadow);
+}
+.alert-success-custom::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px; height: 100%;
+    background: linear-gradient(to bottom, #48bb78, #38a169);
+}
+.alert-success-custom .alert-content { display: flex; align-items: center; gap: 20px; }
+.alert-success-custom .alert-icon {
+    background: linear-gradient(135deg, #48bb78, #38a169);
+    color: white;
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+    box-shadow: 0 4px 15px rgba(72, 187, 120, 0.2);
+}
+.alert-success-custom .alert-title { margin: 0 0 8px 0; color: var(--text-primary); font-weight: 700; font-size: 18px; }
+.alert-success-custom .alert-message { margin: 0; color: var(--text-secondary); }
+.alert-success-custom .btn-close {
+    position: absolute; top: 15px; right: 15px;
+    background: var(--glass-medium);
+    border: 1px solid var(--glass-border);
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    color: var(--text-muted);
+    cursor: pointer; font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.3s ease;
+}
+
+/* Form */
+.booking-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.8rem; margin-bottom: 2.5rem; }
+.form-group { margin-bottom: 1.8rem; }
+.form-label { display: block; margin-bottom: 0.8rem; font-weight: 600; color: var(--text-primary); font-size: 1rem; }
+.form-label .required-star { color: #e53e3e; margin-left: 4px; }
+.form-control {
+    width: 100%;
+    padding: 1rem 1.2rem;
+    background: var(--glass-white);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    font-size: 1rem;
+    color: var(--text-primary);
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+    font-family: inherit;
+}
+.form-control::placeholder { color: var(--text-muted); }
+.form-control:focus {
+    outline: none;
+    background: var(--glass-white);
+    border-color: var(--service-accent);
+    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05), 0 4px 20px rgba(0, 0, 0, 0.08);
+    transform: translateY(-2px);
+}
+textarea.form-control { min-height: 100px; resize: vertical; }
+
+.date-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.8rem; margin-bottom: 2.5rem; }
+
+/* Guest counter grid */
+.guest-counter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+.guest-counter {
+    background: var(--glass-white);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    padding: 1rem 1.2rem;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+.guest-counter:focus-within {
+    border-color: var(--service-accent);
+    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05);
+}
+.guest-counter-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.5rem;
+}
+.guest-counter input {
+    width: 100%;
+    padding: 0.4rem;
+    text-align: center;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    background: transparent;
+    border: none;
+    outline: none;
+    font-family: inherit;
+}
+
+/* Price summary */
+.booking-summary {
+    background: var(--glass-medium);
+    backdrop-filter: blur(15px);
+    padding: 2rem;
+    border-radius: 16px;
+    margin-bottom: 2.5rem;
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+}
+.booking-summary h3 { color: var(--text-primary); margin-bottom: 1.5rem; font-size: 1.3rem; font-weight: 700; }
+.summary-item {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--glass-border);
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+}
+.summary-item:last-child { border-bottom: none; color: var(--text-primary); font-weight: 600; }
+.total-price {
+    font-size: 1.6rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #2d3748 0%, var(--service-accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Buttons */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.1rem 2.5rem;
+    background: var(--service-accent);
+    color: #ffffff;
+    border: 1px solid var(--service-accent);
+    border-radius: 14px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    text-decoration: none;
+    gap: 12px;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 10px 25px -8px rgba(0, 0, 0, 0.15);
+}
+.btn::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    transition: 0.5s;
+}
+.btn:hover::before { left: 100%; }
+.btn:hover {
+    background: var(--service-accent-dark);
+    transform: translateY(-3px);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+}
+.btn:disabled { opacity: 0.7; cursor: wait; transform: none; }
+
+.error-message {
+    color: #e53e3e;
+    font-size: 0.9rem;
+    margin-top: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: rgba(229, 62, 62, 0.05);
+    border-radius: 8px;
+    border-left: 3px solid #e53e3e;
+}
+
+.info-icon { color: var(--service-accent); margin-right: 8px; font-size: 0.9em; }
+
+/* Service-specific sections — toggle visibility */
+.service-only { display: none; }
+.service-only.active { display: block; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(20px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes slideInDown { from { opacity: 0; transform: translateY(-40px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+@media (max-width: 768px) {
+    .booking-container { margin: 1rem; padding: 0; border-radius: 16px; }
+    .booking-header { padding: 2rem 1.5rem; }
+    .booking-header h1 { font-size: 1.6rem; }
+    .form-content { padding: 1.5rem; }
+    .booking-form-grid, .date-inputs { grid-template-columns: 1fr; gap: 1.2rem; }
+    .alert-success-custom .alert-content { flex-direction: column; text-align: center; gap: 15px; }
+}
+@media (max-width: 480px) {
+    body { padding: 10px; background: #f1f5f9; }
+    .booking-header { padding: 1.5rem 1rem; }
+    .booking-header h1 { font-size: 1.4rem; }
+    .price-highlight { font-size: 1.2rem; padding: 0.6rem 1.2rem; }
+    .btn { padding: 1rem 1.5rem; font-size: 1rem; }
+    .form-control { padding: 0.9rem 1rem; }
+}
+
+input[type="number"] { appearance: textfield; }
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button { appearance: none; margin: 0; }
+input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.5); opacity: 0.7; }
+
+::selection { background: rgba(0, 0, 0, 0.1); color: var(--text-primary); }
+</style>
+
+<div class="booking-container">
+
+    {% if messages %}
+    <div class="django-messages">
+        {% for message in messages %}
+            <div class="alert-success-custom">
+                <div class="alert-content">
+                    <div class="alert-icon"><i class="fa fa-check"></i></div>
+                    <div class="alert-text">
+                        <h5 class="alert-title">Notice</h5>
+                        <p class="alert-message">{{ message }}</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" onclick="this.parentElement.style.display='none';">×</button>
+            </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- ============================================
+         SERVICE HEADER (adapts per service_type)
+         ============================================ -->
+    <div class="booking-header">
+        <h1>
+            {% if service_type == 'transfer' %}Book Transfer
+            {% elif service_type == 'sgr' %}Book SGR Ticket
+            {% elif service_type == 'flight' %}Book Flight
+            {% elif service_type == 'car_hire' %}Book Car Hire
+            {% else %}Book Now
+            {% endif %}
+        </h1>
+        <p>{{ service_obj.title|default:"" }}</p>
+
+        <!-- Service-specific meta chips -->
+        <div class="service-meta-chips">
+            {% if service_type == 'transfer' %}
+                <span class="service-meta-chip"><i class="fa fa-car-side"></i> {{ service_obj.get_transfer_type_display }}</span>
+                <span class="service-meta-chip"><i class="fa fa-map-marker"></i> {{ service_obj.get_pickup_location_display }} → {{ service_obj.get_dropoff_location_display }}</span>
+                <span class="service-meta-chip"><i class="fa fa-car"></i> {{ service_obj.get_vehicle_type_display }}</span>
+            {% elif service_type == 'sgr' %}
+                <span class="service-meta-chip"><i class="fa fa-route"></i> {{ service_obj.get_route_display }}</span>
+                <span class="service-meta-chip"><i class="fa fa-train"></i> {{ service_obj.get_train_class_display }}</span>
+                <span class="service-meta-chip"><i class="fa fa-clock"></i> {{ service_obj.departure_time|time:"H:i" }} → {{ service_obj.arrival_time|time:"H:i" }}</span>
+            {% elif service_type == 'flight' %}
+                <span class="service-meta-chip"><i class="fa fa-plane"></i> {{ service_obj.get_airline_display }}</span>
+                <span class="service-meta-chip"><i class="fa fa-plane-departure"></i> {{ service_obj.get_departure_airport_display }} → {{ service_obj.get_arrival_airport_display }}</span>
+                <span class="service-meta-chip"><i class="fa fa-calendar"></i> {{ service_obj.departure_date|date:"M d, Y" }}</span>
+                <span class="service-meta-chip"><i class="fa fa-couch"></i> {{ service_obj.get_cabin_class_display }}</span>
+            {% elif service_type == 'car_hire' %}
+                <span class="service-meta-chip"><i class="fa fa-car"></i> {{ service_obj.make }} {{ service_obj.model }}{% if service_obj.year %} ({{ service_obj.year }}){% endif %}</span>
+                <span class="service-meta-chip"><i class="fa fa-map-marker"></i> {{ service_obj.get_pickup_location_display }}</span>
+                <span class="service-meta-chip"><i class="fa fa-gear"></i> {{ service_obj.get_transmission_display }}</span>
+                <span class="service-meta-chip"><i class="fa fa-user-tie"></i> {{ service_obj.get_rental_type_display }}</span>
+            {% endif %}
+        </div>
+
+        <!-- Price badge -->
+        <div class="price-highlight">
+            {% if service_type == 'transfer' %}
+                KES {{ service_obj.base_price|floatformat:0 }}
+                <span style="font-size:0.85rem;font-weight:500;color:var(--text-muted);">base price</span>
+            {% elif service_type == 'sgr' %}
+                KES {{ service_obj.adult_price|floatformat:0 }}
+                <span style="font-size:0.85rem;font-weight:500;color:var(--text-muted);">/ adult</span>
+            {% elif service_type == 'flight' %}
+                KES {{ service_obj.adult_price|floatformat:0 }}
+                <span style="font-size:0.85rem;font-weight:500;color:var(--text-muted);">/ adult</span>
+            {% elif service_type == 'car_hire' %}
+                KES {{ service_obj.price_per_day|floatformat:0 }}
+                <span style="font-size:0.85rem;font-weight:500;color:var(--text-muted);">/ day</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="form-content">
+        <form method="post" id="bookingForm" novalidate>
+            {% csrf_token %}
+
+            <!-- ============================================
+                 SERVICE-SPECIFIC DATES SECTION
+                 ============================================ -->
+
+            {# TRANSFER: travel_date + pickup_time #}
+            <div class="service-only {% if service_type == 'transfer' %}active{% endif %}">
+                <div class="date-inputs">
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.travel_date.id_for_label }}">
+                            <i class="fa fa-calendar-check info-icon"></i> Transfer Date
+                        </label>
+                        {{ form.travel_date }}
+                        {% if form.travel_date.errors %}<div class="error-message">{{ form.travel_date.errors }}</div>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.pickup_time.id_for_label }}">
+                            <i class="fa fa-clock info-icon"></i> Pickup Time
+                        </label>
+                        {{ form.pickup_time }}
+                        {% if form.pickup_time.errors %}<div class="error-message">{{ form.pickup_time.errors }}</div>{% endif %}
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.flight_number.id_for_label }}">
+                        <i class="fa fa-plane info-icon"></i> Flight Number (optional)
+                    </label>
+                    {{ form.flight_number }}
+                    <div style="margin-top:6px; font-size:0.85rem; color:var(--text-muted);">
+                        Add your flight number so we can track it for airport pickups.
+                    </div>
+                </div>
+            </div>
+
+            {# SGR: travel_date only #}
+            <div class="service-only {% if service_type == 'sgr' %}active{% endif %}">
+                <div class="date-inputs">
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.travel_date.id_for_label }}">
+                            <i class="fa fa-calendar-check info-icon"></i> Travel Date
+                        </label>
+                        {{ form.travel_date }}
+                        {% if form.travel_date.errors %}<div class="error-message">{{ form.travel_date.errors }}</div>{% endif %}
+                    </div>
+                </div>
+            </div>
+
+            {# FLIGHT: travel_date + return_date #}
+            <div class="service-only {% if service_type == 'flight' %}active{% endif %}">
+                <div class="date-inputs">
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.travel_date.id_for_label }}">
+                            <i class="fa fa-calendar-check info-icon"></i> Departure Date
+                        </label>
+                        {{ form.travel_date }}
+                        {% if form.travel_date.errors %}<div class="error-message">{{ form.travel_date.errors }}</div>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.return_date.id_for_label }}">
+                            <i class="fa fa-calendar info-icon"></i> Return Date (for round trip)
+                        </label>
+                        {{ form.return_date }}
+                        <div style="margin-top:6px; font-size:0.85rem; color:var(--text-muted);">
+                            Leave blank for one-way flights.
+                        </div>
+                        {% if form.return_date.errors %}<div class="error-message">{{ form.return_date.errors }}</div>{% endif %}
+                    </div>
+                </div>
+            </div>
+
+            {# CAR HIRE: travel_date + return_date + rental_days + needs_driver + license #}
+            <div class="service-only {% if service_type == 'car_hire' %}active{% endif %}">
+                <div class="date-inputs">
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.travel_date.id_for_label }}">
+                            <i class="fa fa-calendar-check info-icon"></i> Pickup Date
+                        </label>
+                        {{ form.travel_date }}
+                        {% if form.travel_date.errors %}<div class="error-message">{{ form.travel_date.errors }}</div>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.return_date.id_for_label }}">
+                            <i class="fa fa-calendar info-icon"></i> Return Date
+                        </label>
+                        {{ form.return_date }}
+                        {% if form.return_date.errors %}<div class="error-message">{{ form.return_date.errors }}</div>{% endif %}
+                    </div>
+                </div>
+                <div class="date-inputs">
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.rental_days.id_for_label }}">
+                            <i class="fa fa-clock info-icon"></i> Number of Rental Days
+                        </label>
+                        {{ form.rental_days }}
+                        <div style="margin-top:6px; font-size:0.85rem; color:var(--text-muted);">
+                            Auto-calculated from dates. You can override.
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.driver_license_number.id_for_label }}">
+                            <i class="fa fa-id-card info-icon"></i> Driver's License (for self-drive)
+                        </label>
+                        {{ form.driver_license_number }}
+                        <div style="margin-top:6px; font-size:0.85rem; color:var(--text-muted);">
+                            Required for self-drive. Skip if booking with a driver.
+                        </div>
+                        {% if form.driver_license_number.errors %}<div class="error-message">{{ form.driver_license_number.errors }}</div>{% endif %}
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label style="display:flex; align-items:center; gap:10px; cursor:pointer; padding:14px 18px; background:var(--glass-white); border:1px solid var(--glass-border); border-radius:12px;">
+                        {{ form.needs_driver }}
+                        <span style="font-weight:600; color:var(--text-primary);">I want a chauffeur (driver included)</span>
+                    </label>
+                    <div style="margin-top:6px; font-size:0.85rem; color:var(--text-muted);">
+                        Driver fee will be added to total.
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================
+                 GUEST COUNTERS (adults/children/infants)
+                 ============================================ -->
+            <div class="guest-counter-grid">
+                <div class="guest-counter">
+                    <div class="guest-counter-label">Adults</div>
+                    {{ form.number_of_adults }}
+                </div>
+                <div class="guest-counter">
+                    <div class="guest-counter-label">Children</div>
+                    {{ form.number_of_children }}
+                </div>
+                <div class="guest-counter">
+                    <div class="guest-counter-label">Infants</div>
+                    {{ form.number_of_infants }}
+                </div>
+            </div>
+
+            <!-- ============================================
+                 PRICE SUMMARY (dynamic, per-service)
+                 ============================================ -->
+            <div class="booking-summary" id="priceSummary" style="display: none;">
+                <h3>💰 Price Summary</h3>
+
+                {# TRANSFER #}
+                <div class="service-only {% if service_type == 'transfer' %}active{% endif %}">
+                    <div class="summary-item">
+                        <span>Base price:</span>
+                        <span>KES <span id="transferBase">{{ service_obj.base_price|floatformat:2 }}</span></span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Total:</span>
+                        <span class="total-price">KES <span id="transferTotal">0.00</span></span>
+                    </div>
+                </div>
+
+                {# SGR #}
+                <div class="service-only {% if service_type == 'sgr' %}active{% endif %}">
+                    <div class="summary-item">
+                        <span>Adults × {{ service_obj.adult_price|floatformat:2 }}:</span>
+                        <span>KES <span id="sgrAdultsSub">0.00</span></span>
+                    </div>
+                    {% if service_obj.child_price %}
+                    <div class="summary-item" id="sgrChildRow" style="display:none;">
+                        <span>Children × {{ service_obj.child_price|floatformat:2 }}:</span>
+                        <span>KES <span id="sgrChildSub">0.00</span></span>
+                    </div>
+                    {% endif %}
+                    <div class="summary-item">
+                        <span>Booking fee:</span>
+                        <span>KES {{ service_obj.booking_fee|floatformat:2 }}</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Total:</span>
+                        <span class="total-price">KES <span id="sgrTotal">0.00</span></span>
+                    </div>
+                </div>
+
+                {# FLIGHT #}
+                <div class="service-only {% if service_type == 'flight' %}active{% endif %}">
+                    <div class="summary-item">
+                        <span>Adults × {{ service_obj.adult_price|floatformat:2 }}:</span>
+                        <span>KES <span id="flightAdultsSub">0.00</span></span>
+                    </div>
+                    {% if service_obj.child_price %}
+                    <div class="summary-item" id="flightChildRow" style="display:none;">
+                        <span>Children × {{ service_obj.child_price|floatformat:2 }}:</span>
+                        <span>KES <span id="flightChildSub">0.00</span></span>
+                    </div>
+                    {% endif %}
+                    {% if service_obj.taxes_and_fees %}
+                    <div class="summary-item">
+                        <span>Taxes & fees:</span>
+                        <span>KES {{ service_obj.taxes_and_fees|floatformat:2 }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="summary-item">
+                        <span>Booking fee:</span>
+                        <span>KES {{ service_obj.booking_fee|floatformat:2 }}</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Total:</span>
+                        <span class="total-price">KES <span id="flightTotal">0.00</span></span>
+                    </div>
+                </div>
+
+                {# CAR HIRE #}
+                <div class="service-only {% if service_type == 'car_hire' %}active{% endif %}">
+                    <div class="summary-item">
+                        <span>Daily rate:</span>
+                        <span>KES {{ service_obj.price_per_day|floatformat:2 }}</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Rental days:</span>
+                        <span id="carDays">1</span>
+                    </div>
+                    <div class="summary-item" id="carDriverRow" style="display:none;">
+                        <span>Driver fee:</span>
+                        <span>KES <span id="carDriverSub">0.00</span></span>
+                    </div>
+                    {% if service_obj.delivery_fee %}
+                    <div class="summary-item">
+                        <span>Delivery fee:</span>
+                        <span>KES {{ service_obj.delivery_fee|floatformat:2 }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="summary-item">
+                        <span>Total:</span>
+                        <span class="total-price">KES <span id="carTotal">0.00</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================
+                 GUEST DETAILS
+                 ============================================ -->
+            <div class="booking-form-grid">
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.guest_name.id_for_label }}">
+                        Full Name <span class="required-star">*</span>
+                    </label>
+                    {{ form.guest_name }}
+                    {% if form.guest_name.errors %}<div class="error-message">{{ form.guest_name.errors }}</div>{% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.guest_email.id_for_label }}">
+                        Email Address <span class="required-star">*</span>
+                    </label>
+                    {{ form.guest_email }}
+                    {% if form.guest_email.errors %}<div class="error-message">{{ form.guest_email.errors }}</div>{% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.guest_phone.id_for_label }}">
+                        Phone / WhatsApp <span class="required-star">*</span>
+                    </label>
+                    {{ form.guest_phone }}
+                    {% if form.guest_phone.errors %}<div class="error-message">{{ form.guest_phone.errors }}</div>{% endif %}
+                </div>
+            </div>
+
+            <!-- Message -->
+            <div class="form-group">
+                <label class="form-label" for="{{ form.message.id_for_label }}">
+                    <i class="fa fa-comment info-icon"></i> Message (optional)
+                </label>
+                {{ form.message }}
+                {% if form.message.errors %}<div class="error-message">{{ form.message.errors }}</div>{% endif %}
+            </div>
+
+            <!-- Special requests -->
+            <div class="form-group">
+                <label class="form-label" for="{{ form.special_requests.id_for_label }}">
+                    <i class="fa fa-star info-icon"></i> Special requests (optional)
+                </label>
+                {{ form.special_requests }}
+                {% if form.special_requests.errors %}<div class="error-message">{{ form.special_requests.errors }}</div>{% endif %}
+            </div>
+
+            {% if form.non_field_errors %}
+            <div class="error-message" style="margin-bottom: 1.5rem; padding: 1rem;">
+                {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+            </div>
+            {% endif %}
+
+            <button type="submit" class="btn" id="submitBtn">
+                <i class="fa fa-check-circle" aria-hidden="true"></i>
+                Confirm Booking Request
+            </button>
+
+            <p style="text-align:center; margin-top:1rem; font-size:0.85rem; color:var(--text-muted);">
+                <i class="fa fa-shield-alt"></i> Secure inquiry — no payment required until confirmation
+            </p>
+        </form>
+    </div>
+</div>
+
+<script>
+(function() {
+    'use strict';
+
+    const serviceType = "{{ service_type|escapejs }}";
+    const form = document.getElementById('bookingForm');
+    const summary = document.getElementById('priceSummary');
+    const submitBtn = document.getElementById('submitBtn');
+
+    // --- Inputs ---
+    const travelDateInput = document.getElementById('travel_date');
+    const returnDateInput = document.getElementById('return_date');
+    const pickupTimeInput = document.getElementById('pickup_time');
+    const rentalDaysInput = document.getElementById('rental_days');
+    const needsDriverInput = document.getElementById('needs_driver');
+    const adultsInput = document.getElementById('number_of_adults');
+    const childrenInput = document.getElementById('number_of_children');
+
+    function fmt(n) { return (n || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
+    // ============================================
+    // SERVICE-SPECIFIC CALCULATIONS
+    // ============================================
+
+    // --- TRANSFER ---
+    function calcTransfer() {
+        const base = parseFloat("{{ service_obj.base_price|default:0 }}") || 0;
+        if (base <= 0) { summary.style.display = 'none'; return; }
+        summary.style.display = 'block';
+        const total = base; // Transfer price is per vehicle, not per person
+        const totalEl = document.getElementById('transferTotal');
+        if (totalEl) totalEl.textContent = fmt(total);
+    }
+
+    // --- SGR ---
+    function calcSGR() {
+        const adults = parseInt(adultsInput?.value || 0, 10);
+        const children = parseInt(childrenInput?.value || 0, 10);
+        const adultPrice = parseFloat("{{ service_obj.adult_price|default:0 }}") || 0;
+        const childPrice = parseFloat("{{ service_obj.child_price|default:0 }}") || 0;
+        const bookingFee = parseFloat("{{ service_obj.booking_fee|default:0 }}") || 0;
+
+        if (adultPrice <= 0) { summary.style.display = 'none'; return; }
+        if (adults === 0 && children === 0) { summary.style.display = 'none'; return; }
+
+        summary.style.display = 'block';
+        const adultsSub = adults * adultPrice;
+        const childSub = children * childPrice;
+        const total = adultsSub + childSub + bookingFee;
+
+        document.getElementById('sgrAdultsSub').textContent = fmt(adultsSub);
+        const childRow = document.getElementById('sgrChildRow');
+        if (childRow) {
+            childRow.style.display = children > 0 ? 'flex' : 'none';
+            if (children > 0) document.getElementById('sgrChildSub').textContent = fmt(childSub);
+        }
+        document.getElementById('sgrTotal').textContent = fmt(total);
+    }
+
+    // --- FLIGHT ---
+    function calcFlight() {
+        const adults = parseInt(adultsInput?.value || 0, 10);
+        const children = parseInt(childrenInput?.value || 0, 10);
+        const adultPrice = parseFloat("{{ service_obj.adult_price|default:0 }}") || 0;
+        const childPrice = parseFloat("{{ service_obj.child_price|default:0 }}") || 0;
+        const taxes = parseFloat("{{ service_obj.taxes_and_fees|default:0 }}") || 0;
+        const bookingFee = parseFloat("{{ service_obj.booking_fee|default:0 }}") || 0;
+
+        if (adultPrice <= 0) { summary.style.display = 'none'; return; }
+        if (adults === 0 && children === 0) { summary.style.display = 'none'; return; }
+
+        summary.style.display = 'block';
+        const adultsSub = adults * adultPrice;
+        const childSub = children * childPrice;
+        const total = adultsSub + childSub + taxes + bookingFee;
+
+        document.getElementById('flightAdultsSub').textContent = fmt(adultsSub);
+        const childRow = document.getElementById('flightChildRow');
+        if (childRow) {
+            childRow.style.display = children > 0 ? 'flex' : 'none';
+            if (children > 0) document.getElementById('flightChildSub').textContent = fmt(childSub);
+        }
+        document.getElementById('flightTotal').textContent = fmt(total);
+    }
+
+    // --- CAR HIRE ---
+    function calcCar() {
+        const dailyRate = parseFloat("{{ service_obj.price_per_day|default:0 }}") || 0;
+        const driverFee = parseFloat("{{ service_obj.driver_fee_per_day|default:0 }}") || 0;
+        const deliveryFee = parseFloat("{{ service_obj.delivery_fee|default:0 }}") || 0;
+        const weeklyRate = parseFloat("{{ service_obj.price_per_week|default:0 }}") || 0;
+        const monthlyRate = parseFloat("{{ service_obj.price_per_month|default:0 }}") || 0;
+
+        if (dailyRate <= 0) { summary.style.display = 'none'; return; }
+
+        // Calculate days from dates or use manual input
+        let days = parseInt(rentalDaysInput?.value || 0, 10);
+        if ((!days || days < 1) && travelDateInput?.value && returnDateInput?.value) {
+            const start = new Date(travelDateInput.value + 'T00:00:00');
+            const end = new Date(returnDateInput.value + 'T00:00:00');
+            days = Math.round((end - start) / (1000 * 3600 * 24));
+            if (days < 1) days = 1;
+            if (rentalDaysInput) rentalDaysInput.value = days;
+        }
+        if (!days || days < 1) { summary.style.display = 'none'; return; }
+
+        summary.style.display = 'block';
+
+        // Apply discounts
+        let total = 0;
+        if (days >= 30 && monthlyRate > 0) {
+            const months = Math.floor(days / 30);
+            const remaining = days % 30;
+            total = (monthlyRate * months) + (dailyRate * remaining);
+        } else if (days >= 7 && weeklyRate > 0) {
+            const weeks = Math.floor(days / 7);
+            const remaining = days % 7;
+            total = (weeklyRate * weeks) + (dailyRate * remaining);
+        } else {
+            total = dailyRate * days;
+        }
+
+        // Driver fee
+        const wantsDriver = needsDriverInput?.checked;
+        const driverRow = document.getElementById('carDriverRow');
+        if (wantsDriver && driverFee > 0) {
+            const driverTotal = driverFee * days;
+            total += driverTotal;
+            if (driverRow) {
+                driverRow.style.display = 'flex';
+                document.getElementById('carDriverSub').textContent = fmt(driverTotal);
+            }
+        } else if (driverRow) {
+            driverRow.style.display = 'none';
+        }
+
+        // Delivery fee
+        if (deliveryFee > 0) total += deliveryFee;
+
+        document.getElementById('carDays').textContent = days;
+        document.getElementById('carTotal').textContent = fmt(total);
+    }
+
+    // ============================================
+    // ROUTER
+    // ============================================
+    function calculate() {
+        if (serviceType === 'transfer') calcTransfer();
+        else if (serviceType === 'sgr') calcSGR();
+        else if (serviceType === 'flight') calcFlight();
+        else if (serviceType === 'car_hire') calcCar();
+    }
+
+    // ============================================
+    // DATE LOGIC
+    // ============================================
+    function toISO(d) {
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    function todayISO() { return toISO(new Date()); }
+    function tomorrowISO() { const d = new Date(); d.setDate(d.getDate() + 1); return toISO(d); }
+
+    function setupDates() {
+        if (!travelDateInput) return;
+        travelDateInput.min = todayISO();
+
+        if (serviceType === 'transfer') {
+            // Pickup time defaults to now + 1h
+            const now = new Date();
+            now.setHours(now.getHours() + 1);
+            if (pickupTimeInput && !pickupTimeInput.value) {
+                pickupTimeInput.value = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+            }
+        }
+
+        if (returnDateInput) {
+            travelDateInput.addEventListener('change', function() {
+                if (this.value) {
+                    const next = new Date(this.value + 'T00:00:00');
+                    next.setDate(next.getDate() + 1);
+                    returnDateInput.min = toISO(next);
+                    if (returnDateInput.value && returnDateInput.value <= this.value) {
+                        returnDateInput.value = '';
+                    }
+                }
+                calculate();
+            });
+            returnDateInput.addEventListener('change', calculate);
+        } else {
+            travelDateInput.addEventListener('change', calculate);
+        }
+    }
+
+    // ============================================
+    // GUEST COUNTERS
+    // ============================================
+    function setupGuestCounters() {
+        [adultsInput, childrenInput].forEach(inp => {
+            if (!inp) return;
+            inp.addEventListener('input', calculate);
+            inp.addEventListener('change', calculate);
+        });
+    }
+
+    // ============================================
+    // CAR HIRE SPECIFIC
+    // ============================================
+    function setupCarHire() {
+        if (serviceType !== 'car_hire') return;
+        if (needsDriverInput) needsDriverInput.addEventListener('change', calculate);
+        if (rentalDaysInput) rentalDaysInput.addEventListener('input', calculate);
+    }
+
+    // ============================================
+    // FORM SUBMIT GUARD
+    // ============================================
+    function setupSubmit() {
+        form.addEventListener('submit', function() {
+            if (!form.checkValidity()) return;
+            submitBtn.disabled = true;
+            const original = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Sending...';
+            setTimeout(() => {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = original;
+            }, 10000);
+        });
+    }
+
+    // ============================================
+    // INIT
+    // ============================================
+    document.addEventListener('DOMContentLoaded', function() {
+        setupDates();
+        setupGuestCounters();
+        setupCarHire();
+        setupSubmit();
+        calculate();
+    });
+})();
+</script>
+
+{% endblock %}
+
+{% block scripts %}{% endblock %}

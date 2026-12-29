@@ -1,0 +1,1356 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_head %}
+  {% if safaris %}
+    {% for safari in safaris|slice:":3" %}
+      {% with safari.all_images as images %}
+        {% if images %}
+          <link rel="preload"
+                as="image"
+                href="{{ images.0.url }}"
+                fetchpriority="{% if forloop.first %}high{% else %}auto{% endif %}">
+        {% endif %}
+      {% endwith %}
+    {% endfor %}
+  {% endif %}
+{% endblock %}
+
+
+{% block content %}
+
+
+<style>
+/* ============================================================
+   TABLE OF CONTENTS
+   01. CATEGORY CHIP BAR
+   02. PROGRESSIVE SEARCH BAR
+   03. LISTINGS GRID SKELETON
+   04. LISTING CARDS + IMAGES
+   05. AMENITIES ROW + VIEW BUTTON
+   06. SECTION HEADINGS + HORIZONTAL SCROLL ROWS
+   07. NO-LISTINGS BOT + TYPEWRITER
+   08. LOGO FADE ON SCROLL
+   09. START HOSTING BUTTON
+   10. SPACING / GRID GAPS
+   11. REDUCED MOTION
+   12. RESPONSIVE BREAKPOINTS
+   ============================================================ */
+
+/* 01. CATEGORY CHIP BAR */
+.category-bar-shell {
+  position: sticky;
+  top: 12px;
+  z-index: 50;
+  margin: 9px 9px 20px 9px;
+  border-radius: 18px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  background: transparent;
+}
+.filters-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+}
+.category-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: transparent;
+  padding: 8px 4px;
+  width: 100%;
+  order: 1;
+}
+@media (min-width: 992px) {
+  .filters-container {
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 6px 4px;
+  }
+  .logo-section { order: 0; flex: 0 0 auto; justify-content: flex-start; width: auto; padding-left: 6px; align-self: flex-start; }
+  .category-bar { order: 1; flex: 0 0 auto; width: 100%; justify-content: center; padding: 0; }
+  .category-chips-scroll { flex: 0 1 auto; justify-content: center; }
+  .search-pill-shell { order: 2; flex: 0 0 auto; width: 100%; max-width: 860px; padding: 0 4px; }
+  .start-hosting-btn { order: 3; flex: 0 0 auto; display: inline-flex; }
+}
+.category-chips-scroll {
+  display: flex; align-items: center; gap: 10px;
+  overflow-x: auto; overflow-y: hidden;
+  flex: 1 1 auto; min-width: 0; padding: 4px 2px;
+  scroll-behavior: smooth; scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none; -ms-overflow-style: none;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
+}
+.category-chips-scroll.is-overflowing { justify-content: flex-start; }
+.category-chips-scroll::-webkit-scrollbar { display: none; }
+
+.category-chip {
+  display: inline-flex; align-items: center; gap: 9px;
+  padding: 10px 18px; border-radius: 100px;
+  background: #fbfaf7; border: 1px solid #e4e1da;
+  color: #2a2a2a; text-decoration: none;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 13px; font-weight: 500; letter-spacing: 0.01em;
+  white-space: nowrap; flex-shrink: 0; scroll-snap-align: start; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, transform 0.18s ease;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.9) inset, 0 1px 2px rgba(45,42,38,0.04), 0 4px 14px -10px rgba(45,42,38,0.15);
+}
+.category-chip i { font-size: 13px; color: #3a3a3a; opacity: 0.85; transition: color 0.22s ease, opacity 0.22s ease; }
+.category-chip:hover, .category-chip:focus-visible {
+  background: #ffffff; border-color: #cfc8bb; color: #1a1a1a; transform: translateY(-1px);
+  box-shadow: 0 1px 0 rgba(255,255,255,1) inset, 0 2px 6px rgba(45,42,38,0.06), 0 10px 24px -14px rgba(45,42,38,0.28);
+}
+.category-chip:hover i, .category-chip:focus-visible i { opacity: 1; color: #1a1a1a; }
+.category-chip:focus-visible { outline: 2px solid #2a2a2a; outline-offset: 2px; }
+.category-chip.is-active {
+  background: #2a2825; border-color: #2a2825; color: #faf7f0; font-weight: 600;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.15) inset, 0 2px 6px rgba(20,18,15,0.18), 0 12px 28px -14px rgba(20,18,15,0.45);
+}
+.category-chip.is-active i { color: #e0c79a; opacity: 1; }
+.category-chip.is-active:hover, .category-chip.is-active:focus-visible { background: #1a1816; border-color: #1a1816; color: #ffffff; }
+.category-chip.is-active:hover i, .category-chip.is-active:focus-visible i { color: #f0d9ad; }
+@media (max-width: 640px) {
+  .category-chip { padding: 9px 15px; font-size: 12.5px; gap: 7px; }
+  .category-chip i { font-size: 12px; }
+}
+
+/* 02. PROGRESSIVE SEARCH BAR — compact centered capsule, icon-only button */
+.search-pill-shell {
+  margin: 4px auto 0;
+  width: 100%;
+  max-width: 860px;
+  padding: 0 4px;
+  position: relative;
+  z-index: 40;
+  order: 2;
+}
+.search-pill {
+  display: flex; align-items: stretch; width: 100%; background: #ffffff;
+  border: 1px solid #e6e2da; border-radius: 100px;
+  box-shadow:
+    0 1px 0 rgba(255,255,255,0.95) inset,
+    0 1px 2px rgba(45,42,38,0.04),
+    0 10px 28px -16px rgba(45,42,38,0.20);
+  transition: box-shadow 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+  position: relative; isolation: isolate;
+}
+.search-pill:hover { border-color: #d9d3c8; }
+.search-pill:focus-within {
+  border-color: #cfc8bb;
+  box-shadow:
+    0 1px 0 rgba(255,255,255,1) inset,
+    0 4px 10px rgba(45,42,38,0.06),
+    0 22px 46px -18px rgba(45,42,38,0.26);
+}
+.search-segment {
+  position: relative; display: flex; flex-direction: column; justify-content: center;
+  padding: 10px 20px; border-radius: 100px; cursor: pointer;
+  flex: 1 1 auto; min-width: 0; transition: background 0.18s ease;
+}
+.search-segment:hover, .search-segment.is-active { background: #faf8f4; }
+.search-segment__label {
+  font-family: 'Inter', system-ui, sans-serif; font-size: 10.5px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase; color: #8a8478;
+  line-height: 1; margin-bottom: 4px; user-select: none;
+}
+.search-segment__input {
+  width: 100%; min-width: 0; background: transparent; border: none; outline: none;
+  padding: 0; font-family: 'Inter', system-ui, sans-serif; font-size: 13.5px;
+  font-weight: 500; color: #1a1a1a; letter-spacing: 0.005em; line-height: 1.2;
+  text-overflow: ellipsis;
+}
+.search-segment__input::placeholder { color: #9d9789; font-weight: 400; }
+.search-pill__divider { align-self: stretch; width: 1px; background: #eae6dd; margin: 14px 0; flex: 0 0 1px; }
+.search-pill__btn {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+  gap: 8px; margin: 5px; padding: 0 22px; min-width: 56px;
+  background: #2a2825; color: #ffffff; border: none; border-radius: 100px; cursor: pointer;
+  font-family: 'Poppins', 'Inter', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.01em;
+  transition:
+    background 0.2s ease,
+    padding 0.28s cubic-bezier(0.4,0,0.2,1),
+    min-width 0.28s cubic-bezier(0.4,0,0.2,1),
+    box-shadow 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.10) inset, 0 4px 12px -6px rgba(20,18,15,0.35);
+}
+.search-pill__btn:hover, .search-pill__btn:focus-visible {
+  background: #111111; box-shadow: 0 8px 20px -8px rgba(20,18,15,0.5);
+}
+.search-pill__btn i { font-size: 13px; }
+.search-pill__btn-label { display: none; white-space: nowrap; }
+.search-pill__btn.is-active { padding: 0 26px; min-width: 120px; }
+.search-pill__btn.is-active .search-pill__btn-label { display: inline; }
+.search-suggestions {
+  position: absolute; top: calc(100% + 8px); left: 0; right: 0;
+  background: #ffffff; border: 1px solid #eae6dd; border-radius: 22px;
+  box-shadow:
+    0 1px 0 rgba(255,255,255,0.9) inset,
+    0 4px 12px rgba(45,42,38,0.05),
+    0 28px 60px -24px rgba(45,42,38,0.28);
+  max-height: 420px; overflow-y: auto; padding: 10px; z-index: 9999;
+  display: none; opacity: 0; transform: translateY(-6px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.search-suggestions.is-open { display: block; opacity: 1; transform: translateY(0); }
+.search-suggestions::-webkit-scrollbar { width: 6px; }
+.search-suggestions::-webkit-scrollbar-thumb { background: #e0dbd0; border-radius: 3px; }
+.suggestion-group { padding: 4px 0 8px; }
+.suggestion-group + .suggestion-group { border-top: 1px solid #f3efe6; margin-top: 4px; }
+.suggestion-group__title {
+  padding: 8px 14px 6px; font-family: 'Inter', system-ui, sans-serif;
+  font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; color: #8a8478;
+}
+.suggestion-item {
+  display: flex; align-items: center; gap: 12px; padding: 10px 14px;
+  border-radius: 12px; cursor: pointer;
+  font-family: 'Inter', system-ui, sans-serif; font-size: 13.5px; color: #1a1a1a;
+  transition: background 0.15s ease; user-select: none;
+}
+.suggestion-item:hover, .suggestion-item.is-focused { background: #f4f1ea; }
+.suggestion-item__icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; flex-shrink: 0; border-radius: 8px;
+  background: #f4f1ea; color: #2a2825; font-size: 12px;
+}
+.suggestion-item__text { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.suggestion-item mark {
+  background: transparent; color: inherit; font-weight: 700;
+  text-decoration: underline; text-underline-offset: 2px;
+  text-decoration-thickness: 1.5px; text-decoration-color: #8B6F2E;
+}
+.suggestion-empty { padding: 24px 14px; text-align: center; color: #8a8478; font-size: 13px; }
+
+@media (max-width: 991px) { .search-pill-shell { max-width: 100%; padding: 0; } }
+@media (max-width: 767px) {
+  .search-pill { border-radius: 18px; }
+  .search-segment { padding: 8px 14px; border-radius: 14px; }
+  .search-segment__label { font-size: 10px; margin-bottom: 3px; }
+  .search-segment__input { font-size: 16px; }
+  .search-pill__divider { margin: 10px 0; }
+  .search-pill__btn { padding: 0 16px; min-width: 48px; }
+  .search-pill__btn.is-active { min-width: 56px; padding: 0 18px; }
+  .search-pill__btn-label { display: none !important; }
+  .search-suggestions { border-radius: 18px; max-height: 60vh; }
+}
+@media (max-width: 420px) {
+  .search-segment { padding: 7px 10px; }
+  .search-segment__label { font-size: 9.5px; }
+  .search-segment__input { font-size: 15px; }
+  .search-pill__btn { padding: 0 12px; min-width: 42px; }
+  .search-pill__btn i { font-size: 12px; }
+}
+
+/* 03. LISTINGS GRID SKELETON */
+.listings-skeleton { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 30px; }
+.skeleton-card { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.skeleton-card-img { width: 100%; height: 280px; background-color: #e0e0e0; }
+.skeleton-card-body { padding: 20px; display: flex; flex-direction: column; gap: 4px; }
+.skeleton-card-line { height: 14px; border-radius: 6px; background-color: #e0e0e0; }
+.listings-skeleton .shimmer { background-color: #e0e0e0; position: relative; overflow: hidden; }
+.listings-skeleton .shimmer::after {
+  content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.65) 50%, transparent 100%);
+  animation: listingsShimmer 1.4s infinite;
+}
+@keyframes listingsShimmer { 100% { transform: translateX(100%); } }
+.listings-grid-loading { opacity: 0; visibility: hidden; transition: opacity 0.4s ease; }
+.listings-grid-loaded { opacity: 1; visibility: visible; }
+.listings-skeleton.hidden { opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+
+/* 04. LISTING CARDS + IMAGES */
+.listing-card {
+  background: #ffffff; border-radius: 14px; overflow: hidden;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 4px 16px -8px rgba(0,0,0,0.10);
+  transition: box-shadow 0.25s ease, transform 0.25s ease;
+  height: 100%;
+}
+.listing-card:hover { box-shadow: 0 2px 4px rgba(0,0,0,0.06), 0 12px 32px -10px rgba(0,0,0,0.18); transform: translateY(-2px); }
+.listing-card .listing-info { background: #fafbfc; border-top: 1px solid #f0f0f0; }
+.card-title-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+.card-title {
+  flex: 1 1 auto; min-width: 0;
+  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif;
+  font-size: 0.82rem; font-weight: 600; letter-spacing: -0.2px; line-height: 1.3;
+  margin: 0; color: #111; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.card-title-link { color: inherit; text-decoration: none; transition: color 0.18s ease; }
+.card-title-link:hover, .card-title-link:focus-visible {
+  color: #8B6F2E; text-decoration: underline; text-underline-offset: 2px;
+}
+.card-title .verified-badge { color: #34a853; font-size: 0.8rem; margin-left: 4px; vertical-align: middle; }
+.card-price {
+  flex: 0 0 auto; font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.88rem; font-weight: 700; color: #8B6F2E;
+  white-space: nowrap; letter-spacing: -0.2px;
+}
+.card-price small { font-size: 0.72rem; font-weight: 500; color: #666; margin-left: 1px; }
+.card-price-muted { font-size: 0.78rem; font-weight: 600; color: #888; }
+.card-location {
+  font-size: 0.75rem; color: #666; margin: 0 0 6px 0; line-height: 1.4;
+  display: flex; align-items: center; gap: 4px;
+}
+.card-location i { color: #8B6F2E; font-size: 0.7rem; flex-shrink: 0; }
+@media (max-width: 380px) {
+  .card-title-row { flex-wrap: wrap; gap: 2px; }
+  .card-price { font-size: 0.8rem; }
+}
+.listing-img-wrapper {
+  position: relative; width: 100%; height: 220px; background-color: #e2e8f0;
+  overflow: hidden; border-radius: 14px 14px 0 0;
+}
+.listing-img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; opacity: 0; transition: opacity 0.4s ease; }
+.listing-img.loaded { opacity: 1; }
+.gallery-thumbnails {
+  position: absolute !important; bottom: 12px !important; left: 50% !important;
+  transform: translateX(-50%) !important; display: flex !important;
+  justify-content: center !important; align-items: center !important;
+  gap: 6px; padding: 6px 10px; z-index: 5; pointer-events: none; width: auto !important;
+}
+.gallery-thumbnail {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: rgba(255,255,255,0.55); border: 1px solid rgba(0,0,0,0.15);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.25); cursor: pointer; pointer-events: auto;
+  transition: all 0.25s ease; flex-shrink: 0;
+}
+.gallery-thumbnail:hover { background: rgba(255,255,255,0.85); transform: scale(1.2); }
+.gallery-thumbnail.active { width: 20px; border-radius: 4px; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.35); }
+@media (max-width: 576px) {
+  .gallery-thumbnails { gap: 4px; bottom: 8px !important; }
+  .gallery-thumbnail { width: 6px; height: 6px; }
+  .gallery-thumbnail.active { width: 16px; }
+}
+
+/* 05. AMENITIES ROW + VIEW BUTTON */
+.amenities-block { margin: 15px 0 0 0; padding: 12px 0 0 0; border-top: 1px solid #eee; }
+.amenities-header { margin-bottom: 10px; }
+.amenities-title { font-size: 0.85rem; font-weight: 600; margin: 0; color: #555; text-transform: uppercase; letter-spacing: 0.04em; }
+.amenities-row-wrap { display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; }
+.amenities-row {
+  display: flex; flex-wrap: nowrap; align-items: center; gap: 14px;
+  overflow: hidden; white-space: nowrap; position: relative;
+  flex: 1 1 auto; min-width: 0;
+  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 20px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 20px), transparent 100%);
+}
+.amenities-row:not(.is-overflowing) { -webkit-mask-image: none; mask-image: none; }
+.amenity-item { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; min-width: 0; }
+.amenity-icon { font-size: 0.85rem; flex-shrink: 0; width: 14px; text-align: center; }
+.amenity-label { font-size: 0.78rem; color: #555; white-space: nowrap; }
+.card-view-btn {
+  display: inline-flex; align-items: center; gap: 8px; padding: 0;
+  background: transparent; color: #111; text-decoration: none;
+  font-family: 'Inter', system-ui, sans-serif; font-size: 0.75rem; font-weight: 600;
+  letter-spacing: 0.01em; white-space: nowrap; flex-shrink: 0;
+  transition: color 0.2s ease; -webkit-tap-highlight-color: transparent;
+}
+.card-view-btn-label { line-height: 1; color: #555; transition: color 0.2s ease; }
+.card-view-btn-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: rgba(139,111,46,0.08); color: #8B6F2E; font-size: 0.7rem;
+  border: 1px solid rgba(139,111,46,0.15);
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 1px 2px rgba(139,111,46,0.06);
+}
+.card-view-btn:hover, .card-view-btn:focus-visible { color: #8B6F2E; }
+.card-view-btn:hover .card-view-btn-label, .card-view-btn:focus-visible .card-view-btn-label { color: #8B6F2E; }
+.card-view-btn:hover .card-view-btn-icon, .card-view-btn:focus-visible .card-view-btn-icon {
+  background: #8B6F2E; color: #ffffff; transform: translateX(2px);
+  box-shadow: 0 3px 8px rgba(139,111,46,0.25);
+}
+.amenities-block--no-list { border-bottom: 1px solid #eee; padding-bottom: 12px; }
+@media (max-width: 480px) {
+  .amenities-row { gap: 12px; }
+  .amenity-label { font-size: 0.75rem; }
+  .card-view-btn { font-size: 0.72rem; gap: 6px; }
+  .card-view-btn-icon { width: 22px; height: 22px; font-size: 0.65rem; }
+}
+
+/* 06. SECTION HEADINGS + HORIZONTAL SCROLL ROWS */
+.section-block { margin: 0 0 48px 0; padding: 0; }
+.section-block:last-child { margin-bottom: 20px; }
+.section-block[data-category] { --accent: #2a2825; --accent-bg: #F4F1EA; }
+.section-header {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 16px; margin: 0 0 20px 0; padding: 0 8px; flex-wrap: wrap;
+}
+.section-title-wrap { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.section-title-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; border-radius: 12px;
+  background: var(--accent-bg, #f4f1ea); color: var(--accent, #2a2825);
+  font-size: 16px; flex-shrink: 0;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.6) inset, 0 1px 2px rgba(0,0,0,0.03);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.section-block:hover .section-title-icon {
+  transform: scale(1.04);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.6) inset, 0 4px 12px -4px var(--accent, #2a2825);
+}
+.section-title-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.section-title {
+  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif;
+  font-size: 1.25rem; font-weight: 700; letter-spacing: -0.4px; line-height: 1.2;
+  color: #111; margin: 0;
+}
+.section-subtitle {
+  font-family: 'Inter', system-ui, sans-serif; font-size: 0.82rem;
+  font-weight: 400; color: #777; margin: 0;
+}
+.section-view-all {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 16px; border-radius: 100px; background: transparent;
+  border: 1px solid #e4e1da; color: #2a2825; text-decoration: none;
+  font-family: 'Inter', system-ui, sans-serif; font-size: 12.5px; font-weight: 600;
+  letter-spacing: 0.01em; white-space: nowrap; flex-shrink: 0;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.section-view-all:hover, .section-view-all:focus-visible {
+  background: var(--accent, #2a2825); border-color: var(--accent, #2a2825);
+  color: #ffffff; transform: translateY(-1px);
+  box-shadow: 0 8px 20px -10px var(--accent, rgba(20,18,15,0.35));
+}
+.section-view-all i { font-size: 11px; transition: transform 0.2s ease; }
+.section-view-all:hover i, .section-view-all:focus-visible i { transform: translateX(2px); }
+.section-scroll-row {
+  display: flex; gap: 20px; overflow-x: auto; overflow-y: hidden;
+  padding: 4px 8px 20px 8px; scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch; scroll-behavior: smooth;
+  scrollbar-width: thin; scrollbar-color: #d6d1c4 transparent;
+}
+.section-scroll-row::-webkit-scrollbar { height: 6px; }
+.section-scroll-row::-webkit-scrollbar-track { background: transparent; }
+.section-scroll-row::-webkit-scrollbar-thumb { background: #e0dbd0; border-radius: 3px; }
+.section-scroll-row::-webkit-scrollbar-thumb:hover { background: #cfc8ba; }
+.section-card { flex: 0 0 auto; width: 300px; max-width: 85vw; scroll-snap-align: start; }
+@media (min-width: 992px) { .section-card { width: 320px; } }
+@media (max-width: 640px) {
+  .section-scroll-row { gap: 14px; padding: 4px 4px 16px 4px; }
+  .section-card { width: 260px; }
+  .section-title { font-size: 1.1rem; }
+  .section-title-icon { width: 34px; height: 34px; font-size: 13px; border-radius: 10px; }
+  .section-subtitle { font-size: 0.76rem; }
+  .section-view-all { padding: 7px 14px; font-size: 12px; }
+}
+@media (max-width: 380px) {
+  .section-card { width: 230px; }
+  .section-header { gap: 10px; }
+  .section-view-all { padding: 6px 12px; font-size: 11.5px; }
+}
+
+/* 07. NO-LISTINGS BOT + TYPEWRITER */
+.dancing-bot-wrapper { flex-shrink: 0; }
+.dancing-bot { position: relative; width: 110px; height: 120px; animation: floatBot 2s ease-in-out infinite; cursor: pointer; }
+@keyframes floatBot { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-8px); } }
+.bot-head {
+  position: relative; width: 70px; height: 65px;
+  background: radial-gradient(circle at 30% 30%, #e0e7ff, #b7c9e2);
+  border-radius: 50% 45% 55% 50%; margin: 0 auto;
+  box-shadow: 0 6px 12px rgba(0,0,0,0.1); animation: headBob 0.8s infinite alternate;
+}
+@keyframes headBob { 0% { transform: translateY(0px) rotate(0deg); } 100% { transform: translateY(3px) rotate(2deg); } }
+.eyes { display: flex; gap: 20px; justify-content: center; padding-top: 22px; }
+.eye { width: 12px; height: 12px; background: #0a1a2f; border-radius: 50%; box-shadow: 0 0 0 2px #fef9e6; animation: blink 3s infinite; }
+.eye.right { animation-delay: 0.2s; }
+@keyframes blink { 0%,90%,100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+.simple-body {
+  width: 45px; height: 35px;
+  background: linear-gradient(135deg, #3e5a8f, #2b3b5c);
+  border-radius: 20px 20px 16px 16px; margin: 5px auto 0;
+  box-shadow: inset 0 1px 3px rgba(255,255,200,0.3), 0 3px 6px rgba(0,0,0,0.1);
+}
+.arm { position: absolute; width: 22px; height: 8px; background: #2e4a7c; border-radius: 20px; top: 65px; }
+.left-arm { left: -8px; transform: rotate(-20deg); animation: swingLeft 0.6s infinite alternate; }
+.right-arm { right: -8px; transform: rotate(20deg); animation: swingRight 0.6s infinite alternate; }
+@keyframes swingLeft { 0% { transform: rotate(-25deg); } 100% { transform: rotate(15deg); } }
+@keyframes swingRight { 0% { transform: rotate(25deg); } 100% { transform: rotate(-15deg); } }
+.typewriter-container {
+  display: inline-flex; align-items: baseline;
+  background: rgba(255,255,245,0.5); padding: 12px 20px; border-radius: 60px;
+  backdrop-filter: blur(4px); font-size: 1.3rem; font-weight: 600;
+  font-family: 'Inter', system-ui, 'Segoe UI', sans-serif; max-width: 100%;
+}
+.typewriter-text {
+  background: linear-gradient(125deg, #1c2b44, #2a3f62);
+  background-clip: text; -webkit-background-clip: text; color: transparent;
+  letter-spacing: -0.2px; white-space: nowrap;
+}
+.cursor-blink {
+  display: inline-block; width: 3px; height: 1.4rem; background: #ff8c42;
+  margin-left: 5px; border-radius: 4px; animation: cursorFlash 0.8s step-end infinite; flex-shrink: 0;
+}
+@keyframes cursorFlash { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
+@media (max-width: 550px) {
+  .typewriter-text { font-size: 1rem; white-space: normal; word-break: keep-all; }
+  .typewriter-container { padding: 8px 16px; }
+  .cursor-blink { height: 1.2rem; }
+  .dancing-bot { width: 95px; height: 100px; }
+  .bot-head { width: 60px; height: 55px; }
+  .simple-body { width: 40px; height: 28px; }
+}
+
+/* 08. LOGO FADE ON SCROLL */
+.logo-section { transition: opacity 0.25s ease, max-height 0.3s ease, margin 0.3s ease; max-height: 60px; opacity: 1; overflow: visible; }
+body.is-scrolled .logo-section { opacity: 0; max-height: 0; margin: 0; padding: 0; pointer-events: none; }
+
+/* 09. START HOSTING BUTTON */
+.start-hosting-btn { display: none; }
+@media (min-width: 992px) {
+  body.is-scrolled .start-hosting-btn { opacity: 0; max-width: 0; margin: 0; padding: 0; overflow: hidden; pointer-events: none; transform: translateX(8px); }
+  .start-hosting-btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 8px 16px 8px 8px; background: #faf8f4; border: 1px solid #e4e1da;
+    border-radius: 100px; text-decoration: none;
+    font-family: 'Poppins', 'Inter', sans-serif; font-size: 13px; font-weight: 600;
+    letter-spacing: 0.01em; white-space: nowrap; color: #2a2825;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .start-hosting-btn:hover, .start-hosting-btn:focus-visible {
+    background: #ffffff; border-color: #cfc8bb; color: #111;
+    transform: translateY(-1px); box-shadow: 0 8px 20px -10px rgba(45,42,38,0.25);
+  }
+  .start-hosting-btn:focus-visible { outline: 2px solid #2a2825; outline-offset: 2px; }
+  .start-hosting-btn .sh-icon {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px; border-radius: 50%; background: #2a2825; color: #ffffff;
+    font-size: 12px; font-weight: 700; font-family: 'Inter', system-ui, sans-serif;
+    letter-spacing: 0; line-height: 1; flex-shrink: 0;
+  }
+  .start-hosting-btn .sh-icon i { font-size: 12px; color: #ffffff; }
+  .start-hosting-btn .sh-label { color: inherit; font-size: 13px; font-weight: 600; }
+}
+
+/* 10. SPACING / GRID GAPS */
+#listingsSkeleton { margin-top: 0 !important; margin-bottom: 24px !important; }
+#gallery-container { margin-top: 0 !important; }
+@media (max-width: 768px) { #listingsSkeleton { margin-bottom: 16px !important; } }
+
+/* 10. SPACING / GRID GAPS */
+.search-pill-shell { margin-bottom: 28px; }   /* space between search bar and cards */
+#listingsSkeleton { margin-top: 0 !important; margin-bottom: 24px !important; }
+#gallery-container { margin-top: 0 !important; }
+
+@media (max-width: 767px) {
+  .search-pill-shell { margin-bottom: 20px; }
+}
+
+/* 11. REDUCED MOTION */
+@media (prefers-reduced-motion: reduce) {
+  .listings-skeleton .shimmer::after { animation: none; }
+  .listings-grid-loading, .listings-skeleton.hidden, .category-chip, .listing-card,
+  .section-view-all, .start-hosting-btn, .gallery-thumbnail, .card-view-btn-icon,
+  .logo-section, .search-pill, .search-suggestions { transition: none !important; }
+  .category-chip:hover, .category-chip:active, .listing-card:hover,
+  .section-view-all:hover, .start-hosting-btn:hover { transform: none !important; }
+  .dancing-bot, .bot-head, .eye, .eye.right, .left-arm, .right-arm, .cursor-blink { animation: none !important; }
+  .section-scroll-row, .category-chips-scroll { scroll-behavior: auto !important; }
+}
+
+/* 12. RESPONSIVE BREAKPOINTS */
+@media (max-width: 991px) { .listings-skeleton { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 575px) { .listings-skeleton { grid-template-columns: 1fr; } .skeleton-card-img { height: 220px; } }
+</style>
+
+<!-- ============================================
+     CATEGORY CHIP BAR + SEARCH
+     ============================================ -->
+<div class="category-bar-shell">
+  <div class="filters-container">
+
+    <!-- Logo -->
+    <div class="logo-section" data-nosnippet>
+      <a href="{% url 'home' %}" style="text-decoration:none;display:flex;align-items:center;gap:6px;">
+        <img src="{% static 'images/android-chrome-192x192.png' %}"
+             alt="bnb.co.ke" data-nosnippet
+             style="height:26px;width:auto;display:block !important;object-fit:contain;">
+      </a>
+    </div>
+
+
+   <!-- Category chips -->
+    <div class="category-bar">
+      <div class="category-chips-scroll" id="categoryChipsScroll" aria-label="Filter by category">
+
+       <a href="{% url 'destination_list' %}"
+           class="category-chip {% if current_filters.category == 'destinations' %}is-active{% endif %}"
+           data-category="destinations">
+          <i class="fa-solid fa-umbrella-beach" aria-hidden="true"></i>
+          <span>Destinations</span>
+        </a>
+
+          {# Safaris #}
+        <a href="{% url 'safari_list' %}"
+           class="category-chip {% if current_filters.category == 'safari' %}is-active{% endif %}"
+           data-category="safari">
+          <i class="fa-solid fa-binoculars" aria-hidden="true"></i>
+          <span>Safaris</span>
+        </a>
+
+
+
+            {# Transfers #}
+        <a href="{% url 'transfer_list' %}"
+           class="category-chip {% if current_filters.category == 'transfers' %}is-active{% endif %}"
+           data-category="transfers">
+          <i class="fa-solid fa-car-side" aria-hidden="true"></i>
+          <span>Transfers</span>
+        </a>
+
+
+
+
+       {# Flights #}
+        <a href="{% url 'flight_list' %}"
+           class="category-chip {% if current_filters.category == 'flights' %}is-active{% endif %}"
+           data-category="flights">
+          <i class="fa-solid fa-plane" aria-hidden="true"></i>
+          <span>Flights</span>
+        </a>
+
+           {# SGR #}
+        <a href="{% url 'sgr_list' %}"
+           class="category-chip {% if current_filters.category == 'sgr' %}is-active{% endif %}"
+           data-category="sgr">
+          <i class="fa-solid fa-train" aria-hidden="true"></i>
+          <span>SGR Tickets</span>
+        </a>
+
+        {# Car Hire #}
+        <a href="{% url 'car_hire_list' %}"
+           class="category-chip {% if current_filters.category == 'car_hire' %}is-active{% endif %}"
+           data-category="car_hire">
+          <i class="fa-solid fa-car" aria-hidden="true"></i>
+          <span>Car Hire</span>
+        </a>
+
+        {# BnB / Staycations #}
+        <a href="{% url 'bnb_list' %}"
+           class="category-chip {% if current_filters.category == 'bnb' %}is-active{% endif %}"
+           data-category="bnb">
+          <i class="fa-solid fa-building-user" aria-hidden="true"></i>
+          <span>BnB, Hotels &amp; Holiday Homes</span>
+        </a>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ============================================
+     PROGRESSIVE SEARCH BAR (Safari: destination + type)
+     Visible inputs show NAMES; hidden inputs submit CODES.
+     ============================================ -->
+<form method="get" action="{% url 'safari_list' %}" class="search-pill-shell" role="search" aria-label="Search safaris">
+  <div class="search-pill" id="searchPill">
+
+    <div class="search-segment" data-segment="destination">
+      <label class="search-segment__label" for="searchDestination">Destination</label>
+      <input class="search-segment__input" type="text" id="searchDestination"
+             placeholder="Maasai Mara, Amboseli…"
+             value="{{ selected_destination_name|default:'' }}"
+             autocomplete="off" aria-autocomplete="list" aria-controls="suggestionsDestination">
+    </div>
+
+    <div class="search-pill__divider" aria-hidden="true"></div>
+
+    <div class="search-segment" data-segment="safari_type">
+      <label class="search-segment__label" for="searchSafariType">Safari type</label>
+      <input class="search-segment__input" type="text" id="searchSafariType"
+             placeholder="Luxury, Migration…"
+             value="{{ selected_safari_type_name|default:'' }}"
+             autocomplete="off" aria-autocomplete="list" aria-controls="suggestionsSafariType">
+    </div>
+
+    <button type="submit" class="search-pill__btn {% if selected_destination or selected_safari_type %}is-active{% endif %}" id="searchBtn" aria-label="Search">
+      <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+      <span class="search-pill__btn-label">Search</span>
+    </button>
+
+    <div class="search-suggestions" id="suggestionsDestination" role="listbox" aria-label="Destination suggestions"></div>
+    <div class="search-suggestions" id="suggestionsSafariType" role="listbox" aria-label="Safari type suggestions"></div>
+
+    <input type="hidden" name="destination" id="searchDestinationValue" value="{{ selected_destination|default:'' }}">
+    <input type="hidden" name="safari_type" id="searchSafariTypeValue" value="{{ selected_safari_type|default:'' }}">
+  </div>
+</form>
+
+
+<!-- ============================================
+     SAFARI LISTINGS GRID
+     ============================================ -->
+<section class="listings-section">
+  <div class="listings-shell">
+    <div class="container-fluid">
+
+      <!-- Skeleton -->
+      <div class="listings-skeleton" id="listingsSkeleton" aria-hidden="true">
+        {% for i in "123" %}
+        <div class="skeleton-card">
+          <div class="skeleton-card-img shimmer"></div>
+          <div class="skeleton-card-body">
+            <div class="skeleton-card-line shimmer" style="width:35%;height:10px;"></div>
+            <div class="skeleton-card-line shimmer" style="width:70%;height:16px;margin-top:6px;"></div>
+            <div class="skeleton-card-line shimmer" style="width:45%;height:20px;margin-top:12px;"></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- Safari grid -->
+      <div class="row listings-grid-loading" id="gallery-container">
+        {% if safaris %}
+          {% for safari in safaris %}
+            <div class="col-md-4 col-sm-6 mb-4" style="margin-bottom:15px !important;">
+              {% include "safaris/_safari_card.html" with safari=safari %}
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="col-12">
+            <div class="no-listings" style="text-align: center; padding: 40px 20px;">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2rem; max-width: 700px; margin: 0 auto;">
+                <div class="dancing-bot-wrapper">
+                  <div class="dancing-bot">
+                    <div class="bot-head">
+                      <div class="eyes">
+                        <div class="eye left"></div>
+                        <div class="eye right"></div>
+                      </div>
+                    </div>
+                    <div class="simple-body"></div>
+                    <div class="arm left-arm"></div>
+                    <div class="arm right-arm"></div>
+                  </div>
+                </div>
+                <div class="typewriter-container">
+                  <span id="dynamic-message" class="typewriter-text"></span>
+                  <span class="cursor-blink"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- Pagination (accent #8B6F2E) -->
+{% if page_obj and page_obj.has_other_pages %}
+<section class="pagination-section" style="margin: 40px 0 20px 0;">
+  <div class="container-fluid">
+    <div class="pagination-wrapper" style="display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap;">
+      {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.destination %}&destination={{ request.GET.destination }}{% endif %}{% if request.GET.safari_type %}&safari_type={{ request.GET.safari_type }}{% endif %}"
+           class="pagination-btn prev"
+           style="background:#fff;color:#333;padding:10px 20px;text-decoration:none;border-radius:30px;border:1px solid #ddd;display:inline-flex;align-items:center;gap:8px;font-weight:500;">
+          <i class="fa fa-chevron-left" aria-hidden="true" style="font-size:12px;"></i> Previous
+        </a>
+      {% endif %}
+
+      <div class="page-numbers" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+        {% for page_num in page_obj.paginator.page_range %}
+          {% if page_num == page_obj.number %}
+            <span class="current-page"
+                  style="background:#8B6F2E;color:#fff;min-width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;">
+              {{ page_num }}
+            </span>
+          {% elif page_num > page_obj.number|add:'-3' and page_num < page_obj.number|add:'3' %}
+            <a href="?page={{ page_num }}{% if request.GET.destination %}&destination={{ request.GET.destination }}{% endif %}{% if request.GET.safari_type %}&safari_type={{ request.GET.safari_type }}{% endif %}"
+               style="background:#fff;color:#333;min-width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;text-decoration:none;border:1px solid #ddd;font-weight:500;">
+              {{ page_num }}
+            </a>
+          {% endif %}
+        {% endfor %}
+      </div>
+
+      {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% if request.GET.destination %}&destination={{ request.GET.destination }}{% endif %}{% if request.GET.safari_type %}&safari_type={{ request.GET.safari_type }}{% endif %}"
+           class="pagination-btn next"
+           style="background:#fff;color:#333;padding:10px 20px;text-decoration:none;border-radius:30px;border:1px solid #ddd;display:inline-flex;align-items:center;gap:8px;font-weight:500;">
+          Next <i class="fa fa-chevron-right" aria-hidden="true" style="font-size:12px;"></i>
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+
+<!-- SEO content -->
+<section class="seo-location-section">
+  <div class="container-fluid">
+    <div class="seo-content-wrapper">
+      <div class="seo-content-grid">
+        <div class="main-content-card">
+          <div class="content-grid">
+            <p class="content-paragraph">
+              Discover curated <strong>safari packages, lodges &amp; tented camps across Kenya</strong>.
+              Whether you're chasing the Great Migration in Maasai Mara, photographing elephants at Amboseli,
+              or relaxing in a luxury camp in Laikipia, we've handpicked the finest safari experiences.
+            </p>
+            <p class="content-paragraph">
+              Browse safari types from <strong>luxury, migration, budget, family, honeymoon, walking, birding, photography, cultural, beach &amp; safari combos, and mountain treks</strong>.
+              Every package is verified and bookable via WhatsApp.
+            </p>
+          </div>
+        </div>
+        <div class="nearby-areas-card">
+          <h3 class="nearby-title">Popular safari destinations</h3>
+          <div class="nearby-links-container">
+            {% for dest_code, dest_name in destination_choices %}
+              <a href="?destination={{ dest_code }}" class="nearby-link">{{ dest_name }}</a>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- JSON data for the search bar -->
+{{ destination_choices|json_script:"ps-destinations-data" }}
+{{ safari_type_choices|json_script:"ps-safari-types-data" }}
+
+
+<!-- ============================================
+     SCRIPTS
+     ============================================ -->
+
+<script>
+/* ---------- PROGRESSIVE SEARCH (destination + safari type) ---------- */
+(function () {
+  'use strict';
+
+  const form = document.querySelector('.search-pill-shell form') || document.getElementById('searchPill')?.closest('form');
+  if (!form) return;
+
+  const segments = Array.from(form.querySelectorAll('.search-segment'));
+  const submitBtn = document.getElementById('searchBtn');
+
+  const suggestions = {
+    destination: document.getElementById('suggestionsDestination'),
+    safari_type: document.getElementById('suggestionsSafariType'),
+  };
+
+  const fields = {
+    destination: {
+      input:  document.getElementById('searchDestination'),
+      hidden: document.getElementById('searchDestinationValue'),
+    },
+    safari_type: {
+      input:  document.getElementById('searchSafariType'),
+      hidden: document.getElementById('searchSafariTypeValue'),
+    },
+  };
+
+  // ---- Safe JSON load helpers ----
+  function readJson(id) {
+    const el = document.getElementById(id);
+    if (!el) return [];
+    const raw = (el.textContent || '').trim();
+    if (!raw || raw === 'null') return [];
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+  function toItems(arr) {
+    return arr.map(p =>
+      Array.isArray(p) ? { code: p[0], name: p[1] } : { code: p.code, name: p.name }
+    );
+  }
+
+  const DESTINATIONS = toItems(readJson('ps-destinations-data'));
+  const SAFARI_TYPES = toItems(readJson('ps-safari-types-data'));
+
+  let activeSegment = null;
+  let focusedIndex  = -1;
+  let currentItems  = [];
+
+  function openPanel(seg) {
+    activeSegment = seg;
+    segments.forEach(s => s.classList.toggle('is-active', s.dataset.segment === seg));
+    build('');
+    if (suggestions[seg]) suggestions[seg].classList.add('is-open');
+  }
+  function closePanel() {
+    activeSegment = null;
+    focusedIndex  = -1;
+    currentItems  = [];
+    segments.forEach(s => s.classList.remove('is-active'));
+    Object.values(suggestions).forEach(el => {
+      if (el) { el.classList.remove('is-open'); el.innerHTML = ''; }
+    });
+  }
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, ch => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[ch]);
+  }
+  function highlight(name, term) {
+    if (!term) return escapeHtml(name);
+    const i = name.toLowerCase().indexOf(term.toLowerCase());
+    if (i < 0) return escapeHtml(name);
+    return escapeHtml(name.slice(0, i)) +
+           '<mark>' + escapeHtml(name.slice(i, i + term.length)) + '</mark>' +
+           escapeHtml(name.slice(i + term.length));
+  }
+  function build(term) {
+    const t = (term || '').trim().toLowerCase();
+    const list = activeSegment === 'safari_type' ? SAFARI_TYPES : DESTINATIONS;
+    const filtered = list.filter(it => !t || it.name.toLowerCase().includes(t));
+    const panel = suggestions[activeSegment];
+    if (!panel) return;
+
+    const parts = [];
+    currentItems = [];
+
+    if (filtered.length) {
+      parts.push('<div class="suggestion-group"><div class="suggestion-group__title">' +
+        (activeSegment === 'safari_type' ? 'Safari types' : 'Destinations') + '</div>');
+      filtered.slice(0, 8).forEach(it => {
+        const flatIndex = currentItems.length;
+        currentItems.push({ ...it, onPick: pick });
+        parts.push(
+          '<div class="suggestion-item" role="option" data-flat-index="' + flatIndex + '" tabindex="-1">' +
+            '<span class="suggestion-item__icon"><i class="fa-solid fa-' +
+              (activeSegment === 'safari_type' ? 'binoculars' : 'location-dot') + '" aria-hidden="true"></i></span>' +
+            '<span class="suggestion-item__text">' + highlight(it.name, t) + '</span>' +
+          '</div>'
+        );
+      });
+      parts.push('</div>');
+    } else {
+      parts.push('<div class="suggestion-empty">No matches found</div>');
+    }
+
+    panel.innerHTML = parts.join('');
+    panel.querySelectorAll('.suggestion-item').forEach(el => {
+      el.addEventListener('mousedown', e => {
+        e.preventDefault();
+        const idx = parseInt(el.dataset.flatIndex, 10);
+        const item = currentItems[idx];
+        if (item && item.onPick) item.onPick(item);
+        closePanel();
+      });
+    });
+
+    focusedIndex = -1;
+  }
+  function pick(item) {
+    if (!activeSegment || !fields[activeSegment]) return;
+    fields[activeSegment].input.value  = item.name;
+    fields[activeSegment].hidden.value = item.code;
+    updateSubmitButton();
+  }
+  function updateSubmitButton() {
+    if (!submitBtn) return;
+    const has =
+      (fields.destination.hidden.value && fields.destination.hidden.value !== 'all') ||
+      (fields.safari_type.hidden.value && fields.safari_type.hidden.value !== 'all');
+    submitBtn.classList.toggle('is-active', !!has);
+  }
+
+  // ---- Prefill from query string if hidden values are empty ----
+  (function prefill() {
+    const qs = new URLSearchParams(window.location.search);
+    if (fields.destination.hidden && !fields.destination.hidden.value) {
+      const d = qs.get('destination') || '';
+      if (d) {
+        fields.destination.hidden.value = d;
+        const m = DESTINATIONS.find(x => x.code === d);
+        if (m && fields.destination.input) fields.destination.input.value = m.name;
+      }
+    }
+    if (fields.safari_type.hidden && !fields.safari_type.hidden.value) {
+      const s = qs.get('safari_type') || '';
+      if (s) {
+        fields.safari_type.hidden.value = s;
+        const m = SAFARI_TYPES.find(x => x.code === s);
+        if (m && fields.safari_type.input) fields.safari_type.input.value = m.name;
+      }
+    }
+    updateSubmitButton();
+  })();
+
+  segments.forEach(seg => {
+    const inp = seg.querySelector('.search-segment__input');
+    if (!inp) return;
+    const name = seg.dataset.segment;
+    inp.addEventListener('focus', () => { openPanel(name); build(inp.value); });
+    inp.addEventListener('input', () => build(inp.value));
+    seg.addEventListener('click', e => { if (e.target !== inp) inp.focus(); });
+  });
+
+  document.addEventListener('click', e => { if (!form.contains(e.target)) closePanel(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && activeSegment) { e.preventDefault(); closePanel(); }
+  });
+
+  document.addEventListener('keydown', e => {
+    if (!activeSegment) return;
+    if (!['ArrowDown', 'ArrowUp', 'Enter'].includes(e.key)) return;
+    const panel = suggestions[activeSegment];
+    const items = panel ? panel.querySelectorAll('.suggestion-item') : [];
+    if (!items.length) return;
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      focusedIndex = (focusedIndex + 1) % items.length;
+      items.forEach((el, i) => el.classList.toggle('is-focused', i === focusedIndex));
+      items[focusedIndex].scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      focusedIndex = (focusedIndex - 1 + items.length) % items.length;
+      items.forEach((el, i) => el.classList.toggle('is-focused', i === focusedIndex));
+      items[focusedIndex].scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'Enter') {
+      if (focusedIndex >= 0 && items[focusedIndex]) {
+        e.preventDefault();
+        const item = currentItems[focusedIndex];
+        if (item && item.onPick) item.onPick(item);
+        closePanel();
+      } else {
+        closePanel();
+      }
+    }
+  });
+
+  Object.values(fields).forEach(f => {
+    if (!f.input) return;
+    f.input.addEventListener('blur', () => {
+      if (!f.input.value.trim()) f.hidden.value = '';
+      updateSubmitButton();
+    });
+  });
+})();
+</script>
+
+<script>
+/* ---------- IMAGE MODAL + GALLERY ---------- */
+let modalCurrentImageIndex = 0;
+let modalAllImages = [];
+let modalCurrentListingId = null;
+
+document.addEventListener('DOMContentLoaded', function () {
+  const modal = document.getElementById('imageModal');
+  if (!modal) return;
+  const modalImage = document.getElementById('modalImage');
+  const modalListingTitle = document.getElementById('modalListingTitle');
+  const priceText = document.getElementById('priceText');
+  const locationText = document.getElementById('locationText');
+  const closeBtn = document.querySelector('.close');
+  const currentImageSpan = document.getElementById('currentImage');
+  const totalImagesSpan = document.getElementById('totalImages');
+
+  document.querySelectorAll('.clickable-image').forEach(img => {
+    img.addEventListener('click', function (e) {
+      if (e.target.closest('.gallery-nav') || e.target.closest('.gallery-thumbnail')) return;
+      const data = {
+        id: this.getAttribute('data-listing-id'),
+        title: this.getAttribute('data-listing-title'),
+        location: this.getAttribute('data-listing-location'),
+        price: this.getAttribute('data-listing-price'),
+        image: this.getAttribute('data-listing-image'),
+      };
+      const allImagesAttr = this.getAttribute('data-all-images');
+      modalAllImages = allImagesAttr ? allImagesAttr.split(',') : [data.image];
+      modalCurrentImageIndex = parseInt(this.getAttribute('data-image-index')) || 0;
+      modalCurrentListingId = data.id;
+
+      modalImage.src = modalAllImages[modalCurrentImageIndex];
+      modalImage.alt = data.title;
+      modalListingTitle.textContent = data.title;
+      priceText.textContent = data.price || '';
+      locationText.textContent = data.location || '';
+
+      currentImageSpan.textContent = modalCurrentImageIndex + 1;
+      totalImagesSpan.textContent = modalAllImages.length;
+
+      modal.style.display = 'block';
+      document.body.classList.add('modal-open');
+      document.body.style.overflow = 'hidden';
+    });
+  });
+
+  function closeModal() {
+    modal.style.display = 'none';
+    document.body.classList.remove('modal-open');
+    document.body.style.overflow = 'auto';
+    modalAllImages = [];
+    modalCurrentImageIndex = 0;
+    modalCurrentListingId = null;
+  }
+
+  if (closeBtn) closeBtn.addEventListener('click', closeModal);
+  modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && modal.style.display === 'block') closeModal();
+    if (modal.style.display === 'block') {
+      if (e.key === 'ArrowRight') modalNextImage();
+      else if (e.key === 'ArrowLeft') modalPrevImage();
+    }
+  });
+
+  let touchStartX = 0, touchEndX = 0;
+  modal.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+  modal.addEventListener('touchend', e => {
+    touchEndX = e.changedTouches[0].screenX;
+    const diff = touchStartX - touchEndX;
+    if (Math.abs(diff) > 50) { if (diff > 0) modalNextImage(); else modalPrevImage(); }
+  }, { passive: true });
+});
+
+function modalNextImage() {
+  if (modalAllImages.length > 0) {
+    modalCurrentImageIndex = (modalCurrentImageIndex + 1) % modalAllImages.length;
+    updateModalImage();
+  }
+}
+function modalPrevImage() {
+  if (modalAllImages.length > 0) {
+    modalCurrentImageIndex = (modalCurrentImageIndex - 1 + modalAllImages.length) % modalAllImages.length;
+    updateModalImage();
+  }
+}
+function updateModalImage() {
+  const modalImage = document.getElementById('modalImage');
+  const currentImageSpan = document.getElementById('currentImage');
+  if (modalImage && modalAllImages[modalCurrentImageIndex]) {
+    modalImage.src = modalAllImages[modalCurrentImageIndex];
+    currentImageSpan.textContent = modalCurrentImageIndex + 1;
+  }
+}
+
+window.goToImage = function (galleryId, index, event) {
+  if (event) event.stopPropagation();
+  const gallery = document.getElementById(galleryId);
+  if (!gallery) return;
+  const mainImg = gallery.querySelector('.listing-img');
+  if (!mainImg) return;
+  const allImages = (mainImg.dataset.allImages || '').split(',').filter(Boolean);
+  if (!allImages[index]) return;
+  if (mainImg.src === allImages[index]) return;
+  mainImg.classList.remove('loaded');
+  mainImg.src = allImages[index];
+  mainImg.dataset.imageIndex = index;
+  const dots = gallery.querySelectorAll('.gallery-thumbnail');
+  dots.forEach((dot, i) => dot.classList.toggle('active', i === index));
+  gallery.dataset.currentIndex = index;
+};
+
+window.changeImage = function (galleryId, direction, event) {
+  if (event) event.stopPropagation();
+  const gallery = document.getElementById(galleryId);
+  if (!gallery) return;
+  const mainImg = gallery.querySelector('.listing-img');
+  if (!mainImg) return;
+  const allImages = (mainImg.dataset.allImages || '').split(',').filter(Boolean);
+  if (allImages.length < 2) return;
+  let current = parseInt(
+    gallery.dataset.currentIndex !== undefined
+      ? gallery.dataset.currentIndex
+      : (mainImg.dataset.imageIndex || 0), 10
+  );
+  if (isNaN(current)) current = 0;
+  const next = (current + direction + allImages.length) % allImages.length;
+  window.goToImage(galleryId, next, event);
+};
+
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('.image-gallery').forEach(function (gallery) {
+    const mainImg = gallery.querySelector('.listing-img');
+    if (!mainImg) return;
+    let startX = 0, startY = 0, tracking = false;
+    const SWIPE_MIN = 40, VERTICAL_TOLERANCE = 60;
+
+    function handleSwipeEnd(endX, endY) {
+      const dx = endX - startX, dy = endY - startY;
+      if (Math.abs(dy) > VERTICAL_TOLERANCE) return;
+      if (Math.abs(dx) < SWIPE_MIN) return;
+      const allImages = (mainImg.dataset.allImages || '').split(',').filter(Boolean);
+      if (allImages.length < 2) return;
+      let current = parseInt(
+        gallery.dataset.currentIndex !== undefined
+          ? gallery.dataset.currentIndex
+          : (mainImg.dataset.imageIndex || 0), 10
+      );
+      if (isNaN(current)) current = 0;
+      const direction = dx < 0 ? 1 : -1;
+      const next = (current + direction + allImages.length) % allImages.length;
+      window.goToImage(gallery.id, next);
+    }
+
+    gallery.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1) return;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      tracking = true;
+    }, { passive: true });
+    gallery.addEventListener('touchend', function (e) {
+      if (!tracking) return;
+      tracking = false;
+      handleSwipeEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+    }, { passive: true });
+    gallery.addEventListener('mousedown', function (e) {
+      e.preventDefault(); startX = e.clientX; startY = e.clientY; tracking = true;
+    });
+    gallery.addEventListener('mouseup', function (e) {
+      if (!tracking) return;
+      tracking = false;
+      handleSwipeEnd(e.clientX, e.clientY);
+    });
+    gallery.addEventListener('mouseleave', () => { tracking = false; });
+  });
+});
+</script>
+
+<script>
+/* ---------- SKELETON → GRID REVEAL ---------- */
+(function () {
+  const skeleton = document.getElementById('listingsSkeleton');
+  const gallery  = document.getElementById('gallery-container');
+  if (!skeleton || !gallery) return;
+
+  const MIN_DISPLAY_MS = 600, MAX_WAIT_MS = 3000;
+  const startTime = Date.now();
+  let done = false;
+
+  function finish() {
+    if (done) return;
+    done = true;
+    const remaining = Math.max(0, MIN_DISPLAY_MS - (Date.now() - startTime));
+    setTimeout(() => {
+      skeleton.classList.add('hidden');
+      gallery.classList.remove('listings-grid-loading');
+      gallery.classList.add('listings-grid-loaded');
+      setTimeout(() => {
+        if (skeleton && skeleton.parentNode) skeleton.parentNode.removeChild(skeleton);
+      }, 350);
+    }, remaining);
+  }
+
+  const images = Array.from(gallery.querySelectorAll('.listing-img'));
+  if (images.length === 0) { finish(); return; }
+  let loaded = 0;
+  images.forEach(img => {
+    function tick() { loaded++; if (loaded === images.length) finish(); }
+    if (img.complete && img.naturalWidth > 0) tick();
+    else { img.addEventListener('load', tick, { once: true }); img.addEventListener('error', tick, { once: true }); }
+  });
+  setTimeout(finish, MAX_WAIT_MS);
+})();
+
+/* ---------- NO-LISTINGS BOT + TYPEWRITER ---------- */
+(function () {
+  const el = document.getElementById('dynamic-message');
+  if (!el) return;
+  const message = " No safari packages found. Try adjusting your filters or chat with us!";
+  let i = 0, isDeleting = false;
+  function animate() {
+    if (!isDeleting) {
+      if (i < message.length) { el.innerText = message.slice(0, i + 1); i++; setTimeout(animate, 70); }
+      else { isDeleting = true; setTimeout(animate, 1800); }
+    } else {
+      if (i > 0) { el.innerText = message.slice(0, i - 1); i--; setTimeout(animate, 45); }
+      else { isDeleting = false; setTimeout(animate, 700); }
+    }
+  }
+  animate();
+})();
+</script>
+
+<script>
+/* ---------- STICKY SCROLL STATE ---------- */
+(function () {
+  const SCROLL_THRESHOLD = 60;
+  let ticking = false, lastY = window.scrollY;
+  function updateOnScroll() {
+    const y = window.scrollY, goingDown = y > lastY;
+    lastY = y;
+    if (y <= SCROLL_THRESHOLD) document.body.classList.remove('is-scrolled');
+    else if (goingDown) document.body.classList.add('is-scrolled');
+    else document.body.classList.remove('is-scrolled');
+    ticking = false;
+  }
+  function onScroll() {
+    if (!ticking) { window.requestAnimationFrame(updateOnScroll); ticking = true; }
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', updateOnScroll, { passive: true });
+  document.body.classList.remove('is-scrolled');
+  updateOnScroll();
+})();
+</script>
+
+<script>
+/* ---------- CHIP OVERFLOW ---------- */
+(function () {
+  function update() {
+    const scroller = document.getElementById('categoryChipsScroll');
+    if (!scroller) return;
+    scroller.classList.toggle('is-overflowing', scroller.scrollWidth > scroller.clientWidth + 1);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', update);
+  else update();
+  window.addEventListener('resize', update, { passive: true });
+  window.addEventListener('orientationchange', update, { passive: true });
+})();
+
+/* ---------- AUTO-SCROLL ACTIVE CHIP ---------- */
+(function () {
+  function center() {
+    const scroller = document.getElementById('categoryChipsScroll');
+    if (!scroller) return;
+    const active = scroller.querySelector('.category-chip.is-active');
+    if (!active) return;
+    const sRect = scroller.getBoundingClientRect();
+    const aRect = active.getBoundingClientRect();
+    if (aRect.left < sRect.left || aRect.right > sRect.right) {
+      const target = active.offsetLeft - scroller.clientWidth / 2 + active.clientWidth / 2;
+      scroller.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', center);
+  else center();
+})();
+
+/* ---------- AMENITIES OVERFLOW MASK ---------- */
+(function () {
+  function check() {
+    document.querySelectorAll('.amenities-row').forEach(row => {
+      row.classList.remove('is-overflowing');
+      if (row.scrollWidth > row.clientWidth + 1) row.classList.add('is-overflowing');
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', check);
+  else check();
+  window.addEventListener('resize', check, { passive: true });
+})();
+</script>
+
+
+{% endblock %}
+
+{% block scripts %}
+{% endblock %}

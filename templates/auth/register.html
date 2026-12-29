@@ -1,0 +1,1021 @@
+{% load static %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>{{ title|default:"Register | βnb.co.ke" }}</title>
+
+    <!-- Favicon files -->
+    <link rel="icon" href="{% static 'images/favicon.ico' %}" type="image/x-icon">
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'images/favicon-32x32.png' %}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{% static 'images/favicon-16x16.png' %}">
+    <link rel="apple-touch-icon" href="{% static 'images/apple-touch-icon.png' %}">
+    <link rel="manifest" href="{% static 'images/site.webmanifest' %}">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #ff385c;
+            --primary-dark: #e31c5f;
+            --primary-light: #ff7e67;
+            --secondary: #00a699;
+            --text-primary: #222222;
+            --text-secondary: #717171;
+            --text-muted: #b0b0b0;
+            --bg-white: #ffffff;
+            --bg-light: #f7f7f7;
+            --border-light: #ebebeb;
+            --error: #e31c5f;
+            --success: #00a699;
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 8px 28px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.12);
+            --shadow-focus: 0 0 0 4px rgba(255, 56, 92, 0.2);
+            --border-radius: 32px;
+            --border-radius-sm: 16px;
+            --transition: all 0.25s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #fff5f5 0%, #fff0ed 100%);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Roboto, Helvetica, Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            position: relative;
+        }
+
+        /* Decorative background elements - enhanced for desktop */
+        .bg-decoration {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .bg-circle {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 56, 92, 0.08) 0%, rgba(255, 56, 92, 0) 70%);
+        }
+
+        .bg-circle-1 {
+            width: 500px;
+            height: 500px;
+            top: -200px;
+            right: -150px;
+        }
+
+        .bg-circle-2 {
+            width: 400px;
+            height: 400px;
+            bottom: -150px;
+            left: -150px;
+            background: radial-gradient(circle, rgba(0, 166, 153, 0.06) 0%, rgba(0, 166, 153, 0) 70%);
+        }
+
+        .bg-circle-3 {
+            width: 300px;
+            height: 300px;
+            top: 40%;
+            left: 20%;
+            background: radial-gradient(circle, rgba(255, 56, 92, 0.05) 0%, rgba(255, 56, 92, 0) 70%);
+        }
+
+        .bg-dots {
+            position: absolute;
+            bottom: 10%;
+            right: 15%;
+            width: 200px;
+            height: 200px;
+            background-image: radial-gradient(#ff385c 2px, transparent 2px);
+            background-size: 24px 24px;
+            opacity: 0.12;
+        }
+
+        /* Main container */
+        .auth-container {
+            width: 100%;
+            max-width: 1100px;
+            position: relative;
+            z-index: 10;
+            margin: 0 auto;
+        }
+
+        /* Glass card - perfect for desktop */
+        .auth-glass {
+            background: var(--bg-white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            display: flex;
+            flex-direction: row;
+            min-height: 680px;
+            transition: var(--transition);
+        }
+
+        /* Left panel - Hero section */
+        .auth-hero {
+            flex: 1.2;
+            background: linear-gradient(135deg, #ff385c 0%, #e31c5f 50%, #c81e5c 100%);
+            padding: 3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" opacity="0.1"><path fill="white" d="M20,30 L30,20 L40,30 L30,40 Z M60,70 L70,60 L80,70 L70,80 Z M40,70 L50,60 L60,70 L50,80 Z M70,30 L80,20 L90,30 L80,40 Z"/></svg>') repeat;
+            background-size: 40px;
+            opacity: 0.12;
+            pointer-events: none;
+        }
+
+        .hero-header {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 3rem;
+        }
+
+        .hero-logo i {
+            font-size: 2rem;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+        }
+
+        .hero-logo h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+
+        .hero-quote {
+            margin-top: 2rem;
+        }
+
+        .hero-quote i {
+            font-size: 3rem;
+            opacity: 0.8;
+            margin-bottom: 1rem;
+            display: inline-block;
+        }
+
+        .hero-quote p {
+            font-size: 1.5rem;
+            font-weight: 500;
+            line-height: 1.3;
+            margin-bottom: 1rem;
+        }
+
+        .hero-quote span {
+            font-size: 0.9rem;
+            opacity: 0.85;
+            display: block;
+        }
+
+        .hero-features {
+            position: relative;
+            z-index: 1;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .feature-item i {
+            font-size: 1.25rem;
+            width: 32px;
+            height: 32px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .feature-item span {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* Right panel - Form section */
+        .auth-form-panel {
+            flex: 1;
+            padding: 2.5rem;
+            overflow-y: auto;
+            max-height: 85vh;
+        }
+
+        .auth-form-panel::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .auth-form-panel::-webkit-scrollbar-track {
+            background: var(--border-light);
+            border-radius: 3px;
+        }
+
+        .auth-form-panel::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 3px;
+        }
+
+        .form-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .form-header h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-header p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        /* Form elements */
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 0;
+        }
+
+        .input-group {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 1rem;
+            color: var(--text-muted);
+            font-size: 1rem;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.875rem 1rem 0.875rem 2.75rem;
+            font-size: 0.95rem;
+            border: 1.5px solid var(--border-light);
+            border-radius: var(--border-radius-sm);
+            background: var(--bg-white);
+            transition: var(--transition);
+            color: var(--text-primary);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: var(--shadow-focus);
+        }
+
+        .form-input.error {
+            border-color: var(--error);
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 0.75rem;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+
+        .password-toggle:hover {
+            background: var(--bg-light);
+        }
+
+        /* Password strength & hints */
+        .password-strength {
+            margin-top: 0.5rem;
+            height: 4px;
+            background: var(--border-light);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .strength-bar {
+            height: 100%;
+            width: 0;
+            transition: width 0.3s ease;
+            border-radius: 2px;
+        }
+
+        .password-hints {
+            margin-top: 0.75rem;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+            font-size: 0.7rem;
+        }
+
+        .hint {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            color: var(--text-secondary);
+        }
+
+        .hint i {
+            font-size: 0.7rem;
+        }
+
+        .hint.valid i {
+            color: var(--success);
+        }
+
+        .hint.invalid i {
+            color: var(--error);
+        }
+
+        .error-message {
+            font-size: 0.7rem;
+            color: var(--error);
+            margin-top: 0.25rem;
+            display: block;
+        }
+
+        .form-help {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+            display: block;
+        }
+
+        /* Terms container */
+        .terms-container {
+            margin: 1.5rem 0;
+            padding: 1rem;
+            background: #fffaf5;
+            border-radius: var(--border-radius-sm);
+            border: 1px solid rgba(255, 56, 92, 0.2);
+        }
+
+        .terms-label {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            cursor: pointer;
+        }
+
+        .checkbox-custom {
+            width: 20px;
+            height: 20px;
+            background: white;
+            border: 2px solid var(--primary);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .checkbox-input:checked + .checkbox-custom {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .checkbox-input:checked + .checkbox-custom::after {
+            content: '✓';
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .checkbox-input {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .terms-text {
+            font-size: 0.85rem;
+            color: var(--text-primary);
+            line-height: 1.4;
+        }
+
+        .terms-text a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .terms-text a:hover {
+            text-decoration: underline;
+        }
+
+        /* Button */
+        .btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius-sm);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Auth links */
+        .auth-links {
+            text-align: center;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border-light);
+        }
+
+        .auth-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: var(--transition);
+        }
+
+        .auth-link i {
+            color: var(--primary);
+        }
+
+        .auth-link:hover {
+            color: var(--primary);
+        }
+
+        /* Messages */
+        .messages {
+            margin-bottom: 1.5rem;
+        }
+
+        .alert {
+            padding: 0.875rem 1rem;
+            border-radius: var(--border-radius-sm);
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .alert.success {
+            background: #e6f7f5;
+            border-left: 4px solid var(--success);
+            color: #00665c;
+        }
+
+        .alert.error {
+            background: #ffe6ed;
+            border-left: 4px solid var(--error);
+            color: var(--error);
+        }
+
+        .alert.info {
+            background: #e6f0ff;
+            border-left: 4px solid #1890ff;
+            color: #0050b3;
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(100%);
+            background: var(--text-primary);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            font-size: 0.875rem;
+            z-index: 10000;
+            opacity: 0;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            body {
+                padding: 1rem;
+            }
+
+            .auth-glass {
+                flex-direction: column;
+                min-height: auto;
+            }
+
+            .auth-hero {
+                padding: 1.75rem;
+            }
+
+            .hero-logo {
+                margin-bottom: 1.5rem;
+            }
+
+            .hero-quote p {
+                font-size: 1.25rem;
+            }
+
+            .hero-features {
+                display: none;
+            }
+
+            .auth-form-panel {
+                padding: 1.75rem;
+                max-height: 70vh;
+            }
+
+            .form-header h1 {
+                font-size: 1.75rem;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .password-hints {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .auth-hero {
+                padding: 1.25rem;
+            }
+
+            .hero-quote p {
+                font-size: 1rem;
+            }
+
+            .hero-quote i {
+                font-size: 2rem;
+            }
+
+            .auth-form-panel {
+                padding: 1.25rem;
+            }
+
+            .terms-text {
+                font-size: 0.75rem;
+            }
+        }
+
+        /* Animation */
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .auth-glass {
+            animation: slideUp 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-decoration">
+        <div class="bg-circle bg-circle-1"></div>
+        <div class="bg-circle bg-circle-2"></div>
+        <div class="bg-circle bg-circle-3"></div>
+        <div class="bg-dots"></div>
+    </div>
+
+    <div class="auth-container">
+        <div class="auth-glass">
+            <!-- Left Hero Panel -->
+            <div class="auth-hero">
+                <div class="hero-header">
+                    <div class="hero-logo">
+
+                        <h2>create account</h2>
+                    </div>
+                    <div class="hero-quote">
+                        <i class="fas fa-quote-left"></i>
+                        <p>Join a community of<br>travelers and hosts.</p>
+                        <span>— Where every stay feels like home</span>
+                    </div>
+                </div>
+                <div class="hero-features">
+                    <div class="feature-item">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Secure bookings & payments</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-headset"></i>
+                        <span>24/7 customer support</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-gem"></i>
+                        <span>Exclusive member benefits</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Form Panel -->
+            <div class="auth-form-panel">
+              
+
+                <!-- Messages -->
+                {% if messages or form.non_field_errors %}
+                <div class="messages">
+                    {% if messages %}
+                        {% for message in messages %}
+                        <div class="alert {% if message.tags %}{{ message.tags }}{% endif %}">
+                            <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-circle{% else %}info-circle{% endif %}"></i>
+                            {{ message }}
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                    {% if form.non_field_errors %}
+                    <div class="alert error">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <strong>Registration failed:</strong>
+                        {% for error in form.non_field_errors %}
+                            <div>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                <!-- Registration Form -->
+                <form method="post" id="registerForm">
+                    {% csrf_token %}
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <div class="input-group">
+                                <i class="fas fa-user input-icon"></i>
+                                <input type="text"
+                                       name="first_name"
+                                       id="first_name"
+                                       class="form-input {% if form.first_name.errors %}error{% endif %}"
+                                       placeholder="First name"
+                                       value="{{ form.first_name.value|default:'' }}"
+                                       autofocus>
+                            </div>
+                            {% if form.first_name.errors %}
+                                <span class="error-message">{{ form.first_name.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-group">
+                            <div class="input-group">
+                                <i class="fas fa-user input-icon"></i>
+                                <input type="text"
+                                       name="last_name"
+                                       id="last_name"
+                                       class="form-input {% if form.last_name.errors %}error{% endif %}"
+                                       placeholder="Last name"
+                                       value="{{ form.last_name.value|default:'' }}">
+                            </div>
+                            {% if form.last_name.errors %}
+                                <span class="error-message">{{ form.last_name.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="input-group">
+                            <i class="fas fa-envelope input-icon"></i>
+                            <input type="email"
+                                   name="email"
+                                   id="email"
+                                   class="form-input {% if form.email.errors %}error{% endif %}"
+                                   placeholder="Email address"
+                                   value="{{ form.email.value|default:'' }}">
+                        </div>
+                        {% if form.email.errors %}
+                            <span class="error-message">{{ form.email.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <div class="input-group">
+                            <i class="fas fa-user-circle input-icon"></i>
+                            <input type="text"
+                                   name="username"
+                                   id="username"
+                                   class="form-input {% if form.username.errors %}error{% endif %}"
+                                   placeholder="Username"
+                                   value="{{ form.username.value|default:'' }}">
+                        </div>
+                        {% if form.username.errors %}
+                            <span class="error-message">{{ form.username.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <div class="input-group">
+                            <i class="fas fa-phone input-icon"></i>
+                            <input type="tel"
+                                   name="phone"
+                                   id="phone"
+                                   class="form-input {% if form.phone.errors %}error{% endif %}"
+                                   placeholder="Phone number"
+                                   value="{{ form.phone.value|default:'' }}">
+                        </div>
+                        {% if form.phone.errors %}
+                            <span class="error-message">{{ form.phone.errors.0 }}</span>
+                        {% endif %}
+                        <span class="form-help">Format: +254712345678</span>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <div class="input-group">
+                                <i class="fas fa-lock input-icon"></i>
+                                <input type="password"
+                                       name="password1"
+                                       id="password1"
+                                       class="form-input {% if form.password1.errors %}error{% endif %}"
+                                       placeholder="Password">
+                                <button type="button" class="password-toggle" id="togglePassword1">
+                                    <i class="far fa-eye"></i>
+                                </button>
+                            </div>
+                            {% if form.password1.errors %}
+                                <span class="error-message">{{ form.password1.errors.0 }}</span>
+                            {% endif %}
+                            <div class="password-strength">
+                                <div class="strength-bar" id="strengthBar"></div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="input-group">
+                                <i class="fas fa-lock input-icon"></i>
+                                <input type="password"
+                                       name="password2"
+                                       id="password2"
+                                       class="form-input {% if form.password2.errors %}error{% endif %}"
+                                       placeholder="Confirm password">
+                                <button type="button" class="password-toggle" id="togglePassword2">
+                                    <i class="far fa-eye"></i>
+                                </button>
+                            </div>
+                            {% if form.password2.errors %}
+                                <span class="error-message">{{ form.password2.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Password hints -->
+                    <div class="password-hints" id="passwordHints">
+                        <div class="hint invalid" id="hintLength">
+                            <i class="fas fa-times-circle"></i> 8+ chars
+                        </div>
+                        <div class="hint invalid" id="hintUpper">
+                            <i class="fas fa-times-circle"></i> Uppercase
+                        </div>
+                        <div class="hint invalid" id="hintLower">
+                            <i class="fas fa-times-circle"></i> Lowercase
+                        </div>
+                        <div class="hint invalid" id="hintNumber">
+                            <i class="fas fa-times-circle"></i> Number
+                        </div>
+                        <div class="hint invalid" id="hintMatch">
+                            <i class="fas fa-times-circle"></i> Match
+                        </div>
+                    </div>
+
+                    <!-- Terms and Conditions -->
+                    <div class="terms-container">
+                        <label class="terms-label" for="terms">
+                            <div class="checkbox-wrapper">
+                                <input type="checkbox" id="terms" name="terms" class="checkbox-input" required>
+                                <span class="checkbox-custom"></span>
+                            </div>
+                            <span class="terms-text">
+                                I agree to the  <a href="{% url 'terms_page' %}">Terms of Service</a>
+                            </span>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn" id="submitBtn">
+                        <i class="fas fa-user-plus"></i>
+                        Create Account
+                    </button>
+                </form>
+
+                <div class="auth-links">
+                    <a href="{% url 'login' %}" class="auth-link">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Already have an account? Sign in
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        (function() {
+            const form = document.getElementById('registerForm');
+            const submitBtn = document.getElementById('submitBtn');
+            const password1 = document.getElementById('password1');
+            const password2 = document.getElementById('password2');
+            const termsCheck = document.getElementById('terms');
+
+            // Password toggle
+            function setupToggle(toggleId, inputId) {
+                const toggle = document.getElementById(toggleId);
+                const input = document.getElementById(inputId);
+                if (toggle && input) {
+                    toggle.addEventListener('click', () => {
+                        const type = input.type === 'password' ? 'text' : 'password';
+                        input.type = type;
+                        toggle.querySelector('i').classList.toggle('fa-eye');
+                        toggle.querySelector('i').classList.toggle('fa-eye-slash');
+                    });
+                }
+            }
+            setupToggle('togglePassword1', 'password1');
+            setupToggle('togglePassword2', 'password2');
+
+            // Password strength
+            function checkStrength() {
+                const val = password1.value;
+                const checks = {
+                    length: val.length >= 8,
+                    upper: /[A-Z]/.test(val),
+                    lower: /[a-z]/.test(val),
+                    number: /[0-9]/.test(val)
+                };
+                document.getElementById('hintLength').className = checks.length ? 'hint valid' : 'hint invalid';
+                document.getElementById('hintUpper').className = checks.upper ? 'hint valid' : 'hint invalid';
+                document.getElementById('hintLower').className = checks.lower ? 'hint valid' : 'hint invalid';
+                document.getElementById('hintNumber').className = checks.number ? 'hint valid' : 'hint invalid';
+
+                let strength = 0;
+                if (checks.length) strength += 25;
+                if (checks.upper) strength += 25;
+                if (checks.lower) strength += 25;
+                if (checks.number) strength += 25;
+
+                const bar = document.getElementById('strengthBar');
+                bar.style.width = strength + '%';
+                bar.style.background = strength < 50 ? '#e31c5f' : strength < 75 ? '#ff7e67' : '#00a699';
+
+                checkMatch();
+            }
+
+            function checkMatch() {
+                const match = password1.value && password2.value && password1.value === password2.value;
+                const hintMatch = document.getElementById('hintMatch');
+                hintMatch.className = match ? 'hint valid' : 'hint invalid';
+                hintMatch.innerHTML = match ? '<i class="fas fa-check-circle"></i> Match' : '<i class="fas fa-times-circle"></i> Match';
+            }
+
+            if (password1) password1.addEventListener('input', checkStrength);
+            if (password2) password2.addEventListener('input', checkMatch);
+
+            // Phone formatting
+            const phoneInput = document.getElementById('phone');
+            if (phoneInput) {
+                phoneInput.addEventListener('input', function(e) {
+                    let val = this.value.replace(/[^\d+]/g, '');
+                    if (val && !val.startsWith('+')) {
+                        if (val.startsWith('0')) val = '+254' + val.substring(1);
+                        else if (val.startsWith('254')) val = '+' + val;
+                        else if (val.length > 0 && !isNaN(val[0])) val = '+254' + val;
+                    }
+                    if (val.length > 13) val = val.substring(0, 13);
+                    this.value = val;
+                });
+            }
+
+            // Toast
+            function showToast(msg, type = 'error') {
+                const toast = document.getElementById('toast');
+                toast.textContent = msg;
+                toast.classList.add('show');
+                setTimeout(() => toast.classList.remove('show'), 3000);
+            }
+
+            // Form submission
+            if (form) {
+                form.addEventListener('submit', function(e) {
+                    if (!termsCheck.checked) {
+                        e.preventDefault();
+                        showToast('Please agree to the Terms of Service and Privacy Policy');
+                        termsCheck.focus();
+                        return;
+                    }
+                    if (password1.value !== password2.value) {
+                        e.preventDefault();
+                        showToast('Passwords do not match');
+                        password2.focus();
+                        return;
+                    }
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating Account...';
+                });
+            }
+
+            // Clear field errors on input
+            document.querySelectorAll('.form-input').forEach(input => {
+                input.addEventListener('input', function() {
+                    this.classList.remove('error');
+                    const errSpan = this.closest('.form-group')?.querySelector('.error-message');
+                    if (errSpan) errSpan.remove();
+                });
+            });
+
+            // Auto-dismiss messages
+            const msgsDiv = document.querySelector('.messages');
+            if (msgsDiv && msgsDiv.children.length) {
+                setTimeout(() => {
+                    msgsDiv.style.transition = 'opacity 0.3s';
+                    msgsDiv.style.opacity = '0';
+                    setTimeout(() => msgsDiv.remove(), 300);
+                }, 5000);
+            }
+        })();
+    </script>
+</body>
+</html>
+{% endblock %}

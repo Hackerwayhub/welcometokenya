@@ -1,0 +1,147 @@
+{# templates/travel/_flight_card.html #}
+<div class="listing-card">
+
+  <div class="image-gallery" id="grid-gallery-{{ flight.id }}">
+    {% if flight.main_image %}
+      {% with flight.all_images as images %}
+        {% if images|length > 0 %}
+          <div class="listing-img-wrapper">
+            <img src="{{ images.0.url }}"
+                 alt="{{ flight.title }} - Image 1"
+                 class="listing-img clickable-image"
+                 loading="lazy"
+                 onload="this.classList.add('loaded');"
+                 onerror="this.style.display='none';"
+                 data-gallery-id="grid-{{ flight.id }}"
+                 data-image-index="0"
+                 data-listing-id="{{ flight.id }}"
+                 data-listing-title="{{ flight.title }}"
+                 data-listing-location="{{ flight.get_departure_airport_display }}"
+                 data-listing-phone="{{ flight.host_phone }}"
+                 data-listing-price="{{ flight.adult_price }}"
+                 data-listing-type="{{ flight.airline }}"
+                 data-listing-image="{{ images.0.url }}"
+                 data-listing-guests="{{ flight.seats_available }}"
+                 data-listing-bedrooms="0"
+                 data-listing-bathrooms="0"
+                 data-listing-description="{{ flight.description|default:'Flight ticket'|escapejs }}"
+                 data-all-images='{% for img in images %}{{ img.url }}{% if not forloop.last %},{% endif %}{% endfor %}'>
+
+            {% if images|length > 1 %}
+              <div class="gallery-thumbnails">
+                {% for img in images %}
+                  <div class="gallery-thumbnail {% if forloop.first %}active{% endif %}"
+                       onclick="goToImage('grid-{{ flight.id }}', {{ forloop.counter0 }}, event)"
+                       role="button"
+                       aria-label="Go to image {{ forloop.counter }} of {{ images|length }}">
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+        {% endif %}
+      {% endwith %}
+    {% else %}
+      <div class="listing-img-wrapper">
+        <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#283593 0%,#5C6BC0 100%);"
+             class="clickable-image"
+             data-listing-id="{{ flight.id }}"
+             data-listing-title="{{ flight.title }}"
+             data-listing-location="{{ flight.get_departure_airport_display }}"
+             data-listing-phone="{{ flight.host_phone }}"
+             data-listing-price="{{ flight.adult_price }}"
+             data-listing-type="{{ flight.airline }}"
+             data-listing-guests="{{ flight.seats_available }}"
+             data-listing-bedrooms="0"
+             data-listing-bathrooms="0">
+          <i class="fa fa-plane" aria-hidden="true" style="font-size:4rem;color:white;"></i>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Airline badge -->
+  <div class="property-type-badge airline" style="top:15px;right:15px;padding:5px 12px;font-size:0.6rem;background:#283593;color:#fff;">
+    {{ flight.get_airline_display }}
+  </div>
+
+  <div class="listing-info" style="padding: 12px 16px 16px 16px;">
+
+    <div class="card-title-row">
+      <h3 class="card-title">
+        <a href="{% url 'flight_detail' flight.slug %}" class="card-title-link">
+          {{ flight.title|default:"Flight"|title }}
+        </a>
+        {% if flight.is_verified or flight.is_approved %}
+          <span class="verified-badge" title="Verified flight">
+            <i class="fa fa-check-circle" aria-hidden="true"></i>
+          </span>
+        {% endif %}
+      </h3>
+      <span class="card-price" style="color:#283593;">
+        {% if flight.adult_price %}
+          Ksh {{ flight.adult_price|floatformat:0 }}<small>/adult</small>
+        {% else %}
+          <span class="card-price-muted">On request</span>
+        {% endif %}
+      </span>
+    </div>
+
+    <p class="card-location">
+      <i class="fa fa-plane-departure" aria-hidden="true" style="color:#283593;"></i>
+      {{ flight.get_departure_airport_display }} → {{ flight.get_arrival_airport_display }}
+    </p>
+
+    <p class="card-location" style="margin-top:-2px;">
+      <i class="fa fa-calendar" aria-hidden="true" style="color:#283593;"></i>
+      {{ flight.departure_date|date:"M d, Y" }} · {{ flight.departure_time|time:"H:i" }}
+      <span style="color:#888; margin-left:6px;">• {{ flight.get_cabin_class_display }}</span>
+    </p>
+
+    {% if flight.has_wifi or flight.has_meal or flight.has_entertainment or flight.has_power_outlet or flight.has_extra_legroom or flight.seats_available %}
+      <div class="amenities-block">
+        <div class="amenities-header">
+          <h4 class="amenities-title">Flight amenities</h4>
+        </div>
+        <div class="amenities-row-wrap">
+          <div class="amenities-row" aria-label="Flight amenities">
+            {% if flight.seats_available %}<span class="amenity-item"><i class="fa fa-chair amenity-icon" style="color:#283593;" aria-hidden="true"></i><span class="amenity-label">{{ flight.seats_available }} seats</span></span>{% endif %}
+            {% if flight.has_wifi %}<span class="amenity-item"><i class="fa fa-wifi amenity-icon" style="color:#007bff;" aria-hidden="true"></i><span class="amenity-label">WiFi</span></span>{% endif %}
+            {% if flight.has_meal %}<span class="amenity-item"><i class="fa fa-utensils amenity-icon" style="color:#e67e22;" aria-hidden="true"></i><span class="amenity-label">Meal</span></span>{% endif %}
+            {% if flight.has_entertainment %}<span class="amenity-item"><i class="fa fa-tv amenity-icon" style="color:#9b59b6;" aria-hidden="true"></i><span class="amenity-label">Entertainment</span></span>{% endif %}
+            {% if flight.has_power_outlet %}<span class="amenity-item"><i class="fa fa-plug amenity-icon" style="color:#f39c12;" aria-hidden="true"></i><span class="amenity-label">Power</span></span>{% endif %}
+            {% if flight.has_extra_legroom %}<span class="amenity-item"><i class="fa fa-up-right-and-down-left-from-center amenity-icon" style="color:#2E7D32;" aria-hidden="true"></i><span class="amenity-label">Extra legroom</span></span>{% endif %}
+            {% if flight.checked_baggage_kg %}<span class="amenity-item"><i class="fa fa-suitcase amenity-icon" style="color:#34495e;" aria-hidden="true"></i><span class="amenity-label">{{ flight.checked_baggage_kg }}kg</span></span>{% endif %}
+          </div>
+          <a href="{% url 'flight_detail' flight.slug %}" class="card-view-btn" title="View flight details">
+            <span class="card-view-btn-label">View</span>
+            <span class="card-view-btn-icon" aria-hidden="true" style="background:rgba(40,53,147,0.08);color:#283593;border-color:rgba(40,53,147,0.15);">
+              <i class="fa fa-arrow-right"></i>
+            </span>
+          </a>
+        </div>
+      </div>
+    {% else %}
+      <div class="amenities-block amenities-block--no-list">
+        <div class="amenities-header">
+          <h4 class="amenities-title">Explore flight</h4>
+        </div>
+        <div class="amenities-row-wrap">
+          <div class="amenities-row">
+            <span class="amenity-item">
+              <i class="fa fa-circle-info amenity-icon" style="color:#283593;" aria-hidden="true"></i>
+              <span class="amenity-label">Schedule & full details</span>
+            </span>
+          </div>
+          <a href="{% url 'flight_detail' flight.slug %}" class="card-view-btn" title="View flight details">
+            <span class="card-view-btn-label">View</span>
+            <span class="card-view-btn-icon" aria-hidden="true" style="background:rgba(40,53,147,0.08);color:#283593;border-color:rgba(40,53,147,0.15);">
+              <i class="fa fa-arrow-right"></i>
+            </span>
+          </a>
+        </div>
+      </div>
+    {% endif %}
+
+  </div>
+</div>

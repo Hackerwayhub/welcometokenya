@@ -1,0 +1,1646 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<style>
+:root {
+    --el-red: #8B6F2E;
+    --el-red-dark: #6B531F;
+    --el-navy: #0F1B2D;
+    --el-slate: #475569;
+    --el-bg: #F8FAFC;
+    --el-gold: #D4A017;
+    --el-green: #059669;
+    --el-border: #E2E8F0;
+    --radius-lg: 20px;
+    --radius-md: 14px;
+    --radius-sm: 10px;
+    --shadow-card: 0 4px 24px -8px rgba(15, 27, 45, 0.1);
+    --shadow-hover: 0 20px 48px -16px rgba(15, 27, 45, 0.2);
+}
+
+body {
+    background: var(--el-bg);
+    font-family: -apple-system, 'Inter', 'Segoe UI', Roboto, sans-serif;
+    color: var(--el-slate);
+    line-height: 1.55;
+    -webkit-text-size-adjust: 100%;
+}
+
+.edit-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 24px 20px 80px;
+    overflow-x: hidden;
+}
+
+/* HEADER */
+.edit-header {
+    background: #fff;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--el-border);
+    box-shadow: var(--shadow-card);
+    padding: 24px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+}
+.edit-header::before {
+    content: "";
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--el-red) 0%, var(--el-gold) 100%);
+}
+.edit-header-top {
+    display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 16px;
+    margin-bottom: 16px;
+}
+.edit-header-title { flex: 1; min-width: 220px; }
+.edit-header-title h1 {
+    font-size: clamp(1.35rem, 3.5vw, 1.75rem);
+    font-weight: 800; color: var(--el-navy);
+    letter-spacing: -0.02em; margin: 0 0 6px;
+    word-wrap: break-word;
+}
+.edit-header-title p {
+    font-size: 14px; color: var(--el-slate);
+    margin: 0; line-height: 1.5;
+}
+.edit-header-actions {
+    display: flex; flex-wrap: wrap; gap: 10px;
+}
+.edit-status-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px; border-radius: 100px;
+    font-size: 12px; font-weight: 600;
+    margin-top: 10px;
+}
+.edit-status-badge.approved {
+    background: rgba(5, 150, 105, 0.1);
+    color: var(--el-green);
+}
+.edit-status-badge.pending {
+    background: rgba(245, 158, 11, 0.1);
+    color: #B45309;
+}
+.edit-status-badge.featured {
+    background: rgba(212, 160, 23, 0.12);
+    color: #92400E;
+}
+.edit-status-badge i { font-size: 11px; }
+
+.btn-action {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px; padding: 10px 18px;
+    border-radius: 100px; font-weight: 600; font-size: 13.5px;
+    text-decoration: none; border: 1.5px solid var(--el-border);
+    background: #fff; color: var(--el-navy);
+    transition: all 0.2s ease; min-height: 44px;
+    cursor: pointer; font-family: inherit;
+}
+.btn-action:hover {
+    border-color: var(--el-navy); color: var(--el-navy);
+    transform: translateY(-1px);
+}
+.btn-action.primary {
+    background: var(--el-red); color: #fff;
+    border-color: var(--el-red);
+}
+.btn-action.primary:hover {
+    background: var(--el-red-dark); border-color: var(--el-red-dark);
+    color: #fff;
+}
+
+/* MESSAGES */
+.edit-alert {
+    padding: 16px 20px; margin-bottom: 16px;
+    border-radius: var(--radius-md);
+    border-left: 4px solid;
+    display: flex; align-items: flex-start;
+    gap: 12px; font-size: 14px; line-height: 1.5;
+    background: #fff;
+}
+.edit-alert.success { background: #ECFDF5; border-color: var(--el-green); color: #065F46; }
+.edit-alert.error { background: #FEF2F2; border-color: var(--el-red); color: #991B1B; }
+.edit-alert.warning { background: #FFFBEB; border-color: #F59E0B; color: #92400E; }
+.edit-alert.info { background: #EFF6FF; border-color: #3B82F6; color: #1E40AF; }
+.edit-alert i { flex-shrink: 0; margin-top: 2px; font-size: 16px; }
+.edit-alert ul { margin: 8px 0 0; padding-left: 20px; }
+.edit-alert ul li { margin-bottom: 4px; }
+
+/* PROGRESS */
+.edit-progress-wrap {
+    display: flex; align-items: center;
+    gap: 8px; margin-bottom: 20px;
+    padding: 0 4px;
+    overflow-x: auto; scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+.edit-progress-wrap::-webkit-scrollbar { display: none; }
+
+.edit-progress-step {
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 14px; border-radius: 100px;
+    background: #fff; border: 1.5px solid var(--el-border);
+    color: var(--el-slate); font-size: 12.5px; font-weight: 600;
+    white-space: nowrap; transition: all 0.25s ease;
+    flex-shrink: 0; cursor: pointer;
+}
+.edit-progress-step.active {
+    background: var(--el-navy); border-color: var(--el-navy); color: #fff;
+}
+.edit-progress-step.completed {
+    background: rgba(5, 150, 105, 0.1);
+    border-color: rgba(5, 150, 105, 0.35);
+    color: var(--el-green);
+}
+.edit-progress-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 20px; height: 20px; border-radius: 50%;
+    background: rgba(0, 0, 0, 0.06);
+    font-size: 10px; font-weight: 700; flex-shrink: 0;
+}
+.edit-progress-step.active .edit-progress-num {
+    background: rgba(255, 255, 255, 0.2); color: #fff;
+}
+.edit-progress-step.completed .edit-progress-num {
+    background: var(--el-green); color: #fff;
+}
+.edit-progress-connector {
+    width: 16px; height: 1.5px;
+    background: var(--el-border); flex-shrink: 0;
+}
+
+/* MAIN CARD */
+.edit-card {
+    background: #fff;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--el-border);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    animation: fadeIn 0.4s ease-out;
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* STEPS */
+.edit-step { display: none; padding: 28px 24px; }
+.edit-step.active { display: block; animation: stepIn 0.35s ease-out; }
+@keyframes stepIn {
+    from { opacity: 0; transform: translateX(10px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+.edit-step-header {
+    margin-bottom: 24px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--el-border);
+}
+.edit-step-title {
+    font-size: 1.3rem; font-weight: 800; color: var(--el-navy);
+    letter-spacing: -0.02em; margin: 0 0 6px;
+    display: flex; align-items: center; gap: 12px;
+    word-wrap: break-word;
+}
+.edit-step-title i {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px; border-radius: 10px;
+    background: linear-gradient(135deg, rgba(139, 111, 46, 0.1), rgba(212, 160, 23, 0.08));
+    color: var(--el-red); font-size: 15px; flex-shrink: 0;
+}
+.edit-step-subtitle {
+    font-size: 14px; color: var(--el-slate);
+    margin: 0; line-height: 1.55;
+}
+
+.edit-subsection-title {
+    font-size: 14px; font-weight: 700; color: var(--el-navy);
+    margin: 24px 0 14px;
+    display: flex; align-items: center; gap: 6px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--el-border);
+}
+.edit-subsection-title:first-of-type {
+    border-top: none; padding-top: 0; margin-top: 0;
+}
+.edit-subsection-title i { color: var(--el-red); font-size: 13px; }
+
+/* FORM FIELDS */
+.edit-field { margin-bottom: 20px; }
+.edit-field-label {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; font-weight: 600;
+    color: var(--el-navy); margin-bottom: 8px;
+}
+.edit-field-label i { color: var(--el-slate); font-size: 13px; opacity: 0.75; }
+.edit-field-label i.fab { font-family: "Font Awesome 6 Brands", "Font Awesome 5 Brands", "FontAwesome"; }
+.edit-field-label i.fa-whatsapp::before { content: "\f232"; }
+.edit-required { color: var(--el-red); font-size: 14px; margin-left: 2px; }
+
+.edit-field input[type="text"],
+.edit-field input[type="email"],
+.edit-field input[type="number"],
+.edit-field input[type="date"],
+.edit-field input[type="url"],
+.edit-field input[type="tel"],
+.edit-field select,
+.edit-field textarea {
+    width: 100%;
+    padding: 13px 16px;
+    background: #F8FAFC;
+    border: 1.5px solid var(--el-border);
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    color: var(--el-navy);
+    font-family: inherit;
+    transition: all 0.2s ease;
+    min-height: 46px;
+    -webkit-appearance: none;
+    appearance: none;
+}
+.edit-field select {
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    background-size: 16px;
+    padding-right: 42px;
+}
+.edit-field input::placeholder,
+.edit-field textarea::placeholder { color: #94A3B8; }
+.edit-field input:hover,
+.edit-field select:hover,
+.edit-field textarea:hover { border-color: #CBD5E1; }
+.edit-field input:focus,
+.edit-field select:focus,
+.edit-field textarea:focus {
+    outline: none; background: #fff;
+    border-color: var(--el-red);
+    box-shadow: 0 0 0 4px rgba(139, 111, 46, 0.08);
+}
+.edit-field input.field-error,
+.edit-field select.field-error,
+.edit-field textarea.field-error {
+    border-color: var(--el-red); background: #FEF2F2;
+}
+.edit-field textarea { min-height: 100px; resize: vertical; line-height: 1.6; }
+
+.edit-help {
+    display: flex; align-items: flex-start; gap: 8px;
+    margin-top: 8px; font-size: 12.5px;
+    color: var(--el-slate); line-height: 1.5;
+}
+.edit-help i { color: var(--el-gold); font-size: 12px; margin-top: 2px; flex-shrink: 0; }
+
+.edit-error {
+    display: flex; align-items: flex-start; gap: 8px;
+    margin-top: 6px; padding: 10px 12px;
+    background: #FEF2F2; border-left: 3px solid var(--el-red);
+    border-radius: 8px; font-size: 13px;
+    color: #991B1B; line-height: 1.5;
+}
+.edit-error i { color: var(--el-red); flex-shrink: 0; margin-top: 1px; }
+
+/* GRID */
+.edit-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+@media (min-width: 640px) {
+    .edit-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+    .edit-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+}
+
+/* CAPACITY GRID */
+.edit-capacity-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 12px; margin-bottom: 20px;
+}
+@media (min-width: 640px) {
+    .edit-capacity-grid { grid-template-columns: repeat(4, 1fr); }
+}
+.edit-capacity-item {
+    padding: 16px 12px;
+    background: #F8FAFC;
+    border: 1.5px solid var(--el-border);
+    border-radius: var(--radius-md);
+    text-align: center;
+    transition: all 0.2s ease;
+}
+.edit-capacity-item:focus-within {
+    border-color: var(--el-red); background: #fff;
+    box-shadow: 0 0 0 4px rgba(139, 111, 46, 0.08);
+}
+.edit-capacity-icon {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 38px; height: 38px; border-radius: 10px;
+    background: #fff; color: var(--el-red); font-size: 15px;
+    margin-bottom: 10px; border: 1px solid var(--el-border);
+}
+.edit-capacity-label {
+    display: block; font-size: 11.5px; font-weight: 600;
+    color: var(--el-slate); text-transform: uppercase;
+    letter-spacing: 0.05em; margin-bottom: 8px;
+}
+.edit-capacity-item input {
+    padding: 8px 10px !important;
+    text-align: center; font-weight: 700;
+    font-size: 15px; min-height: 40px !important;
+    background: #fff !important;
+}
+
+/* CHECKBOX GRID */
+.edit-checkbox-grid {
+    display: grid; grid-template-columns: 1fr;
+    gap: 10px;
+}
+@media (min-width: 480px) {
+    .edit-checkbox-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 900px) {
+    .edit-checkbox-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+.edit-checkbox-item {
+    display: flex; align-items: center;
+    gap: 10px; padding: 12px 14px;
+    background: #F8FAFC;
+    border: 1.5px solid var(--el-border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    min-height: 48px;
+}
+.edit-checkbox-item:hover {
+    background: #fff;
+    border-color: #CBD5E1;
+}
+.edit-checkbox-item:has(input:checked) {
+    background: rgba(5, 150, 105, 0.06);
+    border-color: rgba(5, 150, 105, 0.35);
+}
+.edit-checkbox-item input[type="checkbox"] {
+    width: 20px; height: 20px;
+    flex-shrink: 0;
+    accent-color: var(--el-green);
+    cursor: pointer;
+    border-radius: 6px;
+    margin: 0;
+}
+.edit-checkbox-label {
+    font-size: 13px; font-weight: 500;
+    color: var(--el-navy);
+    line-height: 1.35;
+    cursor: pointer;
+    margin: 0;
+    flex: 1;
+}
+
+/* LISTING TYPE CARDS */
+.edit-type-grid {
+    display: grid; grid-template-columns: 1fr;
+    gap: 14px; margin-bottom: 20px;
+}
+@media (min-width: 640px) {
+    .edit-type-grid { grid-template-columns: 1fr 1fr; }
+}
+
+.edit-type-card {
+    position: relative;
+    padding: 22px 18px;
+    background: #F8FAFC;
+    border: 2px solid var(--el-border);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: all 0.25s ease;
+    overflow: hidden;
+}
+.edit-type-card:hover {
+    background: #fff;
+    border-color: #CBD5E1;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card);
+}
+.edit-type-card.selected {
+    background: #fff;
+    border-color: var(--el-navy);
+    box-shadow: var(--shadow-hover);
+}
+
+.edit-type-badge {
+    position: absolute;
+    top: 10px; right: -28px;
+    background: linear-gradient(135deg, #D4A017, #B8860B);
+    color: #fff; padding: 4px 30px;
+    transform: rotate(45deg);
+    font-size: 9.5px; font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    box-shadow: 0 2px 8px rgba(212, 160, 23, 0.4);
+}
+
+.edit-type-icon {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 44px; height: 44px; border-radius: 12px;
+    background: rgba(139, 111, 46, 0.08);
+    color: var(--el-red);
+    font-size: 18px;
+    margin-bottom: 12px;
+}
+.edit-type-card.selected .edit-type-icon {
+    background: rgba(5, 150, 105, 0.1);
+    color: var(--el-green);
+}
+.edit-type-name {
+    font-size: 15px; font-weight: 700;
+    color: var(--el-navy); margin: 0 0 6px;
+}
+.edit-type-desc {
+    font-size: 12.5px; color: var(--el-slate);
+    line-height: 1.5; margin: 0 0 12px;
+}
+.edit-type-price {
+    font-size: 18px; font-weight: 800;
+    color: var(--el-navy);
+    letter-spacing: -0.02em;
+    margin-bottom: 12px;
+}
+.edit-type-card.selected .edit-type-price {
+    color: var(--el-green);
+}
+.edit-type-radio {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+.edit-type-check {
+    display: inline-flex; align-items: center;
+    justify-content: center;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--el-border);
+    background: #fff;
+    position: relative;
+}
+.edit-type-card.selected .edit-type-check {
+    background: var(--el-green);
+    border-color: var(--el-green);
+}
+.edit-type-card.selected .edit-type-check::after {
+    content: "✓";
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* PHOTO GRID */
+.edit-photo-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+}
+@media (min-width: 768px) {
+    .edit-photo-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+.edit-photo-tile {
+    position: relative;
+    padding: 16px 12px;
+    background: #F8FAFC;
+    border: 2px dashed var(--el-border);
+    border-radius: var(--radius-sm);
+    text-align: center;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    min-height: 140px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+.edit-photo-tile:hover {
+    background: #fff;
+    border-color: var(--el-red);
+}
+.edit-photo-tile.has-file {
+    background: var(--el-navy);
+    border-style: solid;
+    border-color: var(--el-green);
+    padding: 0;
+}
+
+.edit-photo-icon {
+    font-size: 22px; color: var(--el-slate);
+    margin-bottom: 8px; transition: color 0.2s ease;
+}
+.edit-photo-tile:hover .edit-photo-icon { color: var(--el-red); }
+.edit-photo-label {
+    display: block; font-size: 12px; font-weight: 600;
+    color: var(--el-navy); margin: 0;
+    cursor: pointer; line-height: 1.35;
+}
+.edit-photo-info {
+    margin-top: 8px; font-size: 11px;
+    color: var(--el-slate);
+    display: flex; flex-direction: column;
+    align-items: center; gap: 3px; line-height: 1.3;
+}
+.edit-photo-info i {
+    font-size: 10px; color: var(--el-slate); opacity: 0.7;
+}
+.edit-photo-tile input[type="file"] {
+    position: absolute; inset: 0;
+    opacity: 0; cursor: pointer;
+    width: 100%; height: 100%; z-index: 3;
+}
+
+.edit-photo-preview {
+    display: none;
+    position: absolute; inset: 0;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: #000;
+    z-index: 2;
+}
+.edit-photo-tile.has-file .edit-photo-preview { display: block; }
+.edit-photo-preview img {
+    width: 100%; height: 100%;
+    object-fit: cover; display: block;
+}
+.edit-photo-remove {
+    position: absolute; top: 6px; right: 6px;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.75);
+    color: #fff;
+    border: 1.5px solid rgba(255, 255, 255, 0.3);
+    cursor: pointer;
+    display: flex; align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    z-index: 4;
+    transition: background 0.2s ease;
+    font-family: inherit;
+    padding: 0;
+}
+.edit-photo-remove:hover { background: var(--el-red); }
+.edit-photo-name {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 8px 10px 6px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.85), transparent);
+    color: #fff; font-size: 10px;
+    font-weight: 600; text-align: center;
+    white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+    z-index: 3;
+}
+
+.edit-photo-existing-badge {
+    position: absolute;
+    top: 6px; left: 6px;
+    background: rgba(5, 150, 105, 0.9);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    z-index: 4;
+}
+
+/* STEP NAV */
+.edit-step-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 20px 24px;
+    border-top: 1px solid var(--el-border);
+    background: #F8FAFC;
+    flex-wrap: wrap;
+}
+
+.edit-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px; padding: 12px 24px;
+    border-radius: 100px;
+    border: 1.5px solid transparent;
+    font-weight: 700; font-size: 14px;
+    font-family: inherit; cursor: pointer;
+    transition: all 0.25s ease;
+    min-height: 46px;
+    text-decoration: none;
+}
+.edit-btn-primary {
+    background: var(--el-red); color: #fff;
+    box-shadow: 0 8px 20px -8px rgba(139, 111, 46, 0.5);
+}
+.edit-btn-primary:hover {
+    background: var(--el-red-dark); color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px -8px rgba(139, 111, 46, 0.65);
+}
+.edit-btn-secondary {
+    background: #fff; color: var(--el-navy);
+    border-color: var(--el-border);
+}
+.edit-btn-secondary:hover { border-color: var(--el-navy); }
+.edit-btn-secondary:disabled { opacity: 0.4; cursor: not-allowed; }
+.edit-btn-save {
+    background: var(--el-green); color: #fff;
+    box-shadow: 0 8px 20px -8px rgba(5, 150, 105, 0.5);
+}
+.edit-btn-save:hover {
+    background: #047857; color: #fff;
+    transform: translateY(-2px);
+}
+.edit-btn-save:disabled {
+    opacity: 0.7; cursor: wait;
+    transform: none;
+}
+
+.edit-step-counter {
+    font-size: 12.5px; font-weight: 600;
+    color: var(--el-slate);
+    text-align: center;
+    flex: 1;
+    min-width: 120px;
+}
+
+/* LOADING OVERLAY */
+.edit-loading {
+    position: fixed; inset: 0;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
+    display: none; align-items: center;
+    justify-content: center;
+    z-index: 9999;
+}
+.edit-loading.active { display: flex; }
+.edit-loading-content { text-align: center; padding: 32px; }
+.edit-loading-spinner {
+    width: 48px; height: 48px;
+    border: 3px solid #E2E8F0;
+    border-top-color: var(--el-red);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 16px;
+}
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+.edit-loading-content p {
+    font-size: 14px; font-weight: 600;
+    color: var(--el-navy);
+    margin: 0;
+}
+
+/* RESPONSIVE */
+@media (max-width: 640px) {
+    .edit-container { padding: 16px 14px 60px; }
+    .edit-header { padding: 20px 18px; }
+    .edit-header-top { flex-direction: column; align-items: stretch; }
+    .edit-header-actions { width: 100%; }
+    .btn-action { width: 100%; }
+    .edit-step { padding: 20px 18px; }
+    .edit-step-title { font-size: 1.15rem; gap: 10px; }
+    .edit-step-title i { width: 32px; height: 32px; font-size: 13px; }
+    .edit-subsection-title { font-size: 13.5px; margin: 20px 0 12px; }
+    .edit-step-nav {
+        padding: 16px 18px;
+        flex-direction: column-reverse;
+    }
+    .edit-btn { width: 100%; }
+    .edit-step-counter {
+        order: 3;
+        width: 100%;
+        text-align: center;
+        padding-top: 4px;
+    }
+    .edit-progress-step { font-size: 11.5px; padding: 8px 12px; }
+    .edit-progress-num { width: 18px; height: 18px; font-size: 9px; }
+    .edit-capacity-grid { gap: 10px; }
+    .edit-capacity-item { padding: 14px 10px; }
+    .edit-photo-grid { gap: 10px; }
+    .edit-photo-tile { min-height: 120px; padding: 14px 10px; }
+    .edit-type-card { padding: 20px 16px; }
+    .edit-field input, .edit-field select, .edit-field textarea { font-size: 16px; }
+}
+
+@media (max-width: 480px) {
+    .edit-container { padding: 14px 12px 48px; }
+    .edit-step { padding: 18px 14px; }
+    .edit-step-header { margin-bottom: 18px; padding-bottom: 14px; }
+    .edit-photo-tile { min-height: 110px; padding: 12px 8px; }
+    .edit-photo-icon { font-size: 20px; margin-bottom: 6px; }
+    .edit-photo-label { font-size: 11px; }
+    .edit-photo-info { font-size: 10px; margin-top: 6px; }
+    .edit-checkbox-item { padding: 10px 12px; min-height: 44px; }
+    .edit-checkbox-label { font-size: 12px; }
+}
+
+@media (max-width: 360px) {
+    .edit-photo-grid { grid-template-columns: 1fr; }
+    .edit-photo-tile { min-height: 130px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .edit-step, .edit-card, .edit-progress-step,
+    .edit-btn, .edit-photo-preview {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+</style>
+
+<div class="edit-container">
+
+    <div class="edit-loading" id="loadingOverlay">
+        <div class="edit-loading-content">
+            <div class="edit-loading-spinner"></div>
+            <p>Saving your safari changes...</p>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <div class="edit-header">
+        <div class="edit-header-top">
+            <div class="edit-header-title">
+                <h1>Edit Safari</h1>
+                <p>Update your safari package details, inclusions, and photos</p>
+                <div>
+                    <span class="edit-status-badge {% if safari.is_approved %}approved{% else %}pending{% endif %} {% if safari.listing_type == 'featured' %}featured{% endif %}">
+                        {% if safari.listing_type == 'featured' %}<i class="fa fa-crown"></i> Featured{% endif %}
+                        <i class="fa fa-circle-check"></i>
+                        {{ safari.get_safari_type_display|default:"Safari" }} · {{ safari.is_approved|yesno:"Approved,Pending" }}
+                    </span>
+                </div>
+            </div>
+            <div class="edit-header-actions">
+                {% if safari.is_approved %}
+                <a href="{{ safari.get_absolute_url }}" class="btn-action" target="_blank" rel="noopener">
+                    <i class="fa fa-eye"></i> View live
+                </a>
+                {% endif %}
+                <a href="{% url 'my_safaris' %}" class="btn-action">
+                    <i class="fa fa-arrow-left"></i> Back to safaris
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="edit-alert {{ message.tags }}">
+                <i class="fa fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-circle{% elif message.tags == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %}"></i>
+                <div>{{ message }}</div>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    {% if form.errors %}
+        <div class="edit-alert error">
+            <i class="fa fa-exclamation-circle"></i>
+            <div>
+                <strong>Please correct the errors below:</strong>
+                <ul>
+                    {% for field, errors in form.errors.items %}
+                        {% for error in errors %}
+                            <li>{{ field|title }}: {{ error }}</li>
+                        {% endfor %}
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Progress -->
+    <div class="edit-progress-wrap" id="progressBar">
+        <div class="edit-progress-step active" data-step="0">
+            <span class="edit-progress-num">1</span><span>Basics</span>
+        </div>
+        <div class="edit-progress-connector"></div>
+        <div class="edit-progress-step" data-step="1">
+            <span class="edit-progress-num">2</span><span>Details</span>
+        </div>
+        <div class="edit-progress-connector"></div>
+        <div class="edit-progress-step" data-step="2">
+            <span class="edit-progress-num">3</span><span>Inclusions</span>
+        </div>
+        <div class="edit-progress-connector"></div>
+        <div class="edit-progress-step" data-step="3">
+            <span class="edit-progress-num">4</span><span>Listing</span>
+        </div>
+        <div class="edit-progress-connector"></div>
+        <div class="edit-progress-step" data-step="4">
+            <span class="edit-progress-num">5</span><span>Photos</span>
+        </div>
+    </div>
+
+    <!-- Main card -->
+    <div class="edit-card">
+        <form method="post" enctype="multipart/form-data" id="editSafariForm" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="form_type" value="edit_safari">
+
+            <!-- ============================================
+                 STEP 1 — BASICS
+                 ============================================ -->
+            <div class="edit-step active" data-step="0">
+                <div class="edit-step-header">
+                    <h2 class="edit-step-title"><i class="fa fa-binoculars"></i> Safari Basics</h2>
+                    <p class="edit-step-subtitle">Core info about your safari package</p>
+                </div>
+
+                <div class="edit-field">
+                    <label class="edit-field-label" for="{{ form.title.id_for_label }}">
+                        <i class="fa fa-heading"></i>
+                        Safari title <span class="edit-required">*</span>
+                    </label>
+                    {{ form.title }}
+                    <div class="edit-help">
+                        <i class="fa fa-lightbulb"></i>
+                        <span>Catchy title — e.g. "3-Day Maasai Mara Luxury Safari"</span>
+                    </div>
+                    {% if form.title.errors %}
+                        <div class="edit-error">
+                            <i class="fa fa-exclamation-circle"></i>
+                            <span>{{ form.title.errors.0 }}</span>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="edit-field">
+                    <label class="edit-field-label" for="{{ form.description.id_for_label }}">
+                        <i class="fa fa-align-left"></i>
+                        Description
+                    </label>
+                    {{ form.description }}
+                    <div class="edit-help">
+                        <i class="fa fa-lightbulb"></i>
+                        <span>Highlight wildlife, experience, and what makes it special</span>
+                    </div>
+                    {% if form.description.errors %}
+                        <div class="edit-error">
+                            <i class="fa fa-exclamation-circle"></i>
+                            <span>{{ form.description.errors.0 }}</span>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="edit-grid cols-2">
+                    <div class="edit-field">
+                        <label class="edit-field-label" for="{{ form.safari_type.id_for_label }}">
+                            <i class="fa fa-compass"></i>
+                            Safari type <span class="edit-required">*</span>
+                        </label>
+                        {{ form.safari_type }}
+                        {% if form.safari_type.errors %}
+                            <div class="edit-error">
+                                <i class="fa fa-exclamation-circle"></i>
+                                <span>{{ form.safari_type.errors.0 }}</span>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="edit-field">
+                        <label class="edit-field-label" for="{{ form.destination.id_for_label }}">
+                            <i class="fa fa-map-marker-alt"></i>
+                            Destination <span class="edit-required">*</span>
+                        </label>
+                        {{ form.destination }}
+                        {% if form.destination.errors %}
+                            <div class="edit-error">
+                                <i class="fa fa-exclamation-circle"></i>
+                                <span>{{ form.destination.errors.0 }}</span>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="edit-grid cols-2">
+                    <div class="edit-field">
+                        <label class="edit-field-label" for="{{ form.specific_location.id_for_label }}">
+                            <i class="fa fa-map-pin"></i>
+                            Specific location / camp
+                        </label>
+                        {{ form.specific_location }}
+                        <div class="edit-help">
+                            <i class="fa fa-info-circle"></i>
+                            <span>e.g. Mara North Conservancy</span>
+                        </div>
+                    </div>
+                    <div class="edit-field">
+                        <label class="edit-field-label" for="{{ form.duration.id_for_label }}">
+                            <i class="fa fa-clock"></i>
+                            Duration category <span class="edit-required">*</span>
+                        </label>
+                        {{ form.duration }}
+                    </div>
+                </div>
+
+                <div class="edit-grid cols-2">
+                    <div class="edit-field">
+                        <label class="edit-field-label" for="{{ form.duration_days.id_for_label }}">
+                            <i class="fa fa-calendar-days"></i> Number of days
+                        </label>
+                        {{ form.duration_days }}
+                    </div>
+                    <div class="edit-field">
+                        <label class="edit-field-label" for="{{ form.duration_nights.id_for_label }}">
+                            <i class="fa fa-moon"></i> Number of nights
+                        </label>
+                        {{ form.duration_nights }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================
+                 STEP 2 — DETAILS
+                 ============================================ -->
+            <div class="edit-step" data-step="1">
+                <div class="edit-step-header">
+                    <h2 class="edit-step-title"><i class="fa fa-clipboard-list"></i> Details & Contact</h2>
+                    <p class="edit-step-subtitle">Group settings, accommodation, and contact</p>
+                </div>
+
+                <h3 class="edit-subsection-title"><i class="fa fa-users"></i> Group & Difficulty</h3>
+
+                <div class="edit-grid cols-2">
+                    <div class="edit-field">
+                        <label class="edit-field-label" for="{{ form.group_type.id_for_label }}">
+                            <i class="fa fa-users"></i> Group type
+                        </label>
+                        {{ form.group_type }}
+                    </div>
+                    <div class="edit-field">
+                        <label class="edit-field-label" for="{{ form.difficulty.id_for_label }}">
+                            <i class="fa fa-hiking"></i> Difficulty
+                        </label>
+                        {{ form.difficulty }}
+                    </div>
+                </div>
+
+                <div class="edit-capacity-grid">
+                    <div class="edit-capacity-item">
+                        <div class="edit-capacity-icon"><i class="fa fa-user-plus"></i></div>
+                        <label class="edit-capacity-label" for="{{ form.min_guests.id_for_label }}">Min</label>
+                        {{ form.min_guests }}
+                    </div>
+                    <div class="edit-capacity-item">
+                        <div class="edit-capacity-icon"><i class="fa fa-users"></i></div>
+                        <label class="edit-capacity-label" for="{{ form.max_guests.id_for_label }}">Max</label>
+                        {{ form.max_guests }}
+                    </div>
+                    <div class="edit-capacity-item">
+                        <div class="edit-capacity-icon"><i class="fa fa-child"></i></div>
+                        <label class="edit-capacity-label" for="{{ form.min_age.id_for_label }}">Min age</label>
+                        {{ form.min_age }}
+                    </div>
+                </div>
+
+                <h3 class="edit-subsection-title"><i class="fa fa-bed"></i> Accommodation</h3>
+
+                <div class="edit-grid cols-2">
+                    <div class="edit-field">
+                        <label class="edit-field-label" for="{{ form.accommodation_type.id_for_label }}">
+                            <i class="fa fa-building"></i> Accommodation type
+                        </label>
+                        {{ form.accommodation_type }}
+                    </div>
+                    <div class="edit-field">
+                        <label class="edit-field-label" for="{{ form.accommodation_name.id_for_label }}">
+                            <i class="fa fa-sign"></i> Lodge / camp name
+                        </label>
+                        {{ form.accommodation_name }}
+                    </div>
+                </div>
+
+                <h3 class="edit-subsection-title"><i class="fa fa-building-columns"></i> Operator</h3>
+
+                <div class="edit-grid cols-2">
+                    <div class="edit-field">
+                        <label class="edit-field-label" for="{{ form.company.id_for_label }}">
+                            <i class="fa fa-briefcase"></i> Linked company (optional)
+                        </label>
+                        {{ form.company }}
+                    </div>
+                    <div class="edit-field">
+                        <label class="edit-field-label" for="{{ form.company_name.id_for_label }}">
+                            <i class="fa fa-sign"></i> Company name
+                        </label>
+                        {{ form.company_name }}
+                    </div>
+                </div>
+
+                <h3 class="edit-subsection-title"><i class="fa fa-address-book"></i> Contact</h3>
+
+                <div class="edit-grid cols-2">
+                    <div class="edit-field">
+                        <label class="edit-field-label" for="{{ form.host_name.id_for_label }}">
+                            <i class="fa fa-user"></i> Contact name
+                        </label>
+                        {{ form.host_name }}
+                    </div>
+                    <div class="edit-field">
+                        <label class="edit-field-label" for="{{ form.host_email.id_for_label }}">
+                            <i class="fa fa-envelope"></i> Email
+                        </label>
+                        {{ form.host_email }}
+                    </div>
+                </div>
+
+                <div class="edit-grid cols-2">
+                    <div class="edit-field">
+                        <label class="edit-field-label" for="{{ form.host_phone.id_for_label }}">
+                            <i class="fa fa-phone"></i> Phone <span class="edit-required">*</span>
+                        </label>
+                        {{ form.host_phone }}
+                        <div class="edit-help">
+                            <i class="fa fa-info-circle"></i>
+                            <span>Format: +2547XXXXXXXX</span>
+                        </div>
+                        {% if form.host_phone.errors %}
+                            <div class="edit-error">
+                                <i class="fa fa-exclamation-circle"></i>
+                                <span>{{ form.host_phone.errors.0 }}</span>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="edit-field">
+                        <label class="edit-field-label" for="{{ form.host_whatsapp.id_for_label }}">
+                            <i class="fab fa-whatsapp" style="color: #25D366;"></i>
+                            WhatsApp <span class="edit-required">*</span>
+                        </label>
+                        {{ form.host_whatsapp }}
+                        {% if form.host_whatsapp.errors %}
+                            <div class="edit-error">
+                                <i class="fa fa-exclamation-circle"></i>
+                                <span>{{ form.host_whatsapp.errors.0 }}</span>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <h3 class="edit-subsection-title"><i class="fa fa-calendar-check"></i> Availability & Tour</h3>
+
+                <div class="edit-grid cols-2">
+                    <div class="edit-field">
+                        <label class="edit-field-label" for="{{ form.available_from.id_for_label }}">
+                            <i class="fa fa-calendar"></i> Available from
+                        </label>
+                        {{ form.available_from }}
+                    </div>
+                    <div class="edit-field">
+                        <label class="edit-field-label" for="{{ form.available_to.id_for_label }}">
+                            <i class="fa fa-calendar"></i> Available to
+                        </label>
+                        {{ form.available_to }}
+                    </div>
+                </div>
+
+                <div class="edit-field">
+                    <label class="edit-field-label" for="{{ form.departure_days.id_for_label }}">
+                        <i class="fa fa-calendar-day"></i> Departure days
+                    </label>
+                    {{ form.departure_days }}
+                    <div class="edit-help">
+                        <i class="fa fa-info-circle"></i>
+                        <span>e.g. Daily, Mon/Wed/Fri, On request</span>
+                    </div>
+                </div>
+
+                <div class="edit-grid cols-2">
+                    <div class="edit-field">
+                        <label class="edit-field-label" for="{{ form.virtual_tour_url.id_for_label }}">
+                            <i class="fa fa-vr-cardboard"></i> Virtual tour URL
+                        </label>
+                        {{ form.virtual_tour_url }}
+                    </div>
+                    <div class="edit-field">
+                        <label class="edit-field-label" for="{{ form.youtube_video_id.id_for_label }}">
+                            <i class="fab fa-youtube" style="color: #FF0000;"></i> YouTube video ID
+                        </label>
+                        {{ form.youtube_video_id }}
+                    </div>
+                </div>
+
+                <div class="edit-grid cols-2">
+                    <div class="edit-field">
+                        <label class="edit-field-label" for="{{ form.latitude.id_for_label }}">
+                            <i class="fa fa-map-pin"></i> Latitude
+                        </label>
+                        {{ form.latitude }}
+                    </div>
+                    <div class="edit-field">
+                        <label class="edit-field-label" for="{{ form.longitude.id_for_label }}">
+                            <i class="fa fa-map-pin"></i> Longitude
+                        </label>
+                        {{ form.longitude }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================
+                 STEP 3 — INCLUSIONS
+                 ============================================ -->
+            <div class="edit-step" data-step="2">
+                <div class="edit-step-header">
+                    <h2 class="edit-step-title"><i class="fa fa-star"></i> Inclusions & Itinerary</h2>
+                    <p class="edit-step-subtitle">What's included with this safari</p>
+                </div>
+
+                <h3 class="edit-subsection-title"><i class="fa fa-check-circle"></i> Standard inclusions</h3>
+
+                <div class="edit-checkbox-grid">
+                    <div class="edit-checkbox-item">
+                        {{ form.includes_park_fees }}
+                        <label class="edit-checkbox-label" for="{{ form.includes_park_fees.id_for_label }}">{{ form.includes_park_fees.label }}</label>
+                    </div>
+                    <div class="edit-checkbox-item">
+                        {{ form.includes_accommodation }}
+                        <label class="edit-checkbox-label" for="{{ form.includes_accommodation.id_for_label }}">{{ form.includes_accommodation.label }}</label>
+                    </div>
+                    <div class="edit-checkbox-item">
+                        {{ form.includes_meals }}
+                        <label class="edit-checkbox-label" for="{{ form.includes_meals.id_for_label }}">{{ form.includes_meals.label }}</label>
+                    </div>
+                    <div class="edit-checkbox-item">
+                        {{ form.includes_transport }}
+                        <label class="edit-checkbox-label" for="{{ form.includes_transport.id_for_label }}">{{ form.includes_transport.label }}</label>
+                    </div>
+                    <div class="edit-checkbox-item">
+                        {{ form.includes_guide }}
+                        <label class="edit-checkbox-label" for="{{ form.includes_guide.id_for_label }}">{{ form.includes_guide.label }}</label>
+                    </div>
+                    <div class="edit-checkbox-item">
+                        {{ form.includes_flights }}
+                        <label class="edit-checkbox-label" for="{{ form.includes_flights.id_for_label }}">{{ form.includes_flights.label }}</label>
+                    </div>
+                    <div class="edit-checkbox-item">
+                        {{ form.includes_airport_transfer }}
+                        <label class="edit-checkbox-label" for="{{ form.includes_airport_transfer.id_for_label }}">{{ form.includes_airport_transfer.label }}</label>
+                    </div>
+                </div>
+
+                <h3 class="edit-subsection-title"><i class="fa fa-list-check"></i> Detailed inclusions & exclusions</h3>
+
+                <div class="edit-field">
+                    <label class="edit-field-label" for="{{ form.price_includes.id_for_label }}">
+                        <i class="fa fa-check-double"></i> What's included
+                    </label>
+                    {{ form.price_includes }}
+                    <div class="edit-help">
+                        <i class="fa fa-info-circle"></i>
+                        <span>Comma separated — e.g. Park fees, meals, accommodation, transport</span>
+                    </div>
+                </div>
+
+                <div class="edit-field">
+                    <label class="edit-field-label" for="{{ form.price_excludes.id_for_label }}">
+                        <i class="fa fa-times-circle"></i> What's excluded
+                    </label>
+                    {{ form.price_excludes }}
+                    <div class="edit-help">
+                        <i class="fa fa-info-circle"></i>
+                        <span>Comma separated — e.g. International flights, tips, personal items</span>
+                    </div>
+                </div>
+
+                <h3 class="edit-subsection-title"><i class="fa fa-route"></i> Itinerary summary</h3>
+
+                <div class="edit-field">
+                    <label class="edit-field-label" for="{{ form.itinerary_summary.id_for_label }}">
+                        <i class="fa fa-map"></i> Day-by-day itinerary
+                    </label>
+                    {{ form.itinerary_summary }}
+                    <div class="edit-help">
+                        <i class="fa fa-info-circle"></i>
+                        <span>Day 1: Nairobi → Maasai Mara · Day 2: Full-day game drive · Day 3: Return</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================
+                 STEP 4 — PRICING & LISTING TYPE
+                 ============================================ -->
+            <div class="edit-step" data-step="3">
+                <div class="edit-step-header">
+                    <h2 class="edit-step-title"><i class="fa fa-tag"></i> Pricing & Listing Type</h2>
+                    <p class="edit-step-subtitle">Set your rates and placement</p>
+                </div>
+
+                <div class="edit-field">
+                    <label class="edit-field-label" for="{{ form.price_per_person.id_for_label }}">
+                        <i class="fa fa-tag"></i>
+                        Price per person (KES) <span class="edit-required">*</span>
+                    </label>
+                    {{ form.price_per_person }}
+                    <div class="edit-help">
+                        <i class="fa fa-info-circle"></i>
+                        <span>Per person, based on shared accommodation</span>
+                    </div>
+                    {% if form.price_per_person.errors %}
+                        <div class="edit-error">
+                            <i class="fa fa-exclamation-circle"></i>
+                            <span>{{ form.price_per_person.errors.0 }}</span>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="edit-grid cols-2">
+                    <div class="edit-field">
+                        <label class="edit-field-label" for="{{ form.price_child.id_for_label }}">
+                            <i class="fa fa-child"></i> Child price (KES)
+                        </label>
+                        {{ form.price_child }}
+                    </div>
+                    <div class="edit-field">
+                        <label class="edit-field-label" for="{{ form.single_supplement.id_for_label }}">
+                            <i class="fa fa-user"></i> Single supplement (KES)
+                        </label>
+                        {{ form.single_supplement }}
+                    </div>
+                </div>
+
+                <div class="edit-field">
+                    <label class="edit-field-label" for="{{ form.deposit_required.id_for_label }}">
+                        <i class="fa fa-hand-holding-usd"></i> Deposit required (KES)
+                    </label>
+                    {{ form.deposit_required }}
+                    <div class="edit-help">
+                        <i class="fa fa-info-circle"></i>
+                        <span>Leave blank if no deposit is required</span>
+                    </div>
+                </div>
+
+                <h3 class="edit-subsection-title"><i class="fa fa-crown"></i> Listing type</h3>
+
+                <div class="edit-type-grid">
+                    <div class="edit-type-card {% if form.listing_type.value == 'free' or not form.listing_type.value %}selected{% endif %}" data-type-card="free">
+                        {% for radio in form.listing_type %}
+                            {% if radio.data.value == 'free' %}{{ radio.tag }}{% endif %}
+                        {% endfor %}
+                        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px;">
+                            <div class="edit-type-icon"><i class="fa fa-gift"></i></div>
+                            <div class="edit-type-check"></div>
+                        </div>
+                        <h4 class="edit-type-name">Free listing</h4>
+                        <p class="edit-type-desc">Standard visibility in search results. Good for testing the platform.</p>
+                        <div class="edit-type-price">KES 0</div>
+                    </div>
+
+                    <div class="edit-type-card {% if form.listing_type.value == 'featured' %}selected{% endif %}" data-type-card="featured">
+                        {% for radio in form.listing_type %}
+                            {% if radio.data.value == 'featured' %}{{ radio.tag }}{% endif %}
+                        {% endfor %}
+                        <div class="edit-type-badge">Popular</div>
+                        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px;">
+                            <div class="edit-type-icon"><i class="fa fa-crown"></i></div>
+                            <div class="edit-type-check"></div>
+                        </div>
+                        <h4 class="edit-type-name">Featured listing</h4>
+                        <p class="edit-type-desc">Top placement, 5× more visibility, priority support, featured badge.</p>
+                        <div class="edit-type-price">KES 2,000</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================
+                 STEP 5 — PHOTOS WITH LIVE PREVIEW
+                 ============================================ -->
+            <div class="edit-step" data-step="4">
+                <div class="edit-step-header">
+                    <h2 class="edit-step-title"><i class="fa fa-images"></i> Safari Photos</h2>
+                    <p class="edit-step-subtitle">Update photos — click any tile to replace</p>
+                </div>
+
+                <div class="edit-help" style="margin-bottom: 20px; padding: 12px 14px; background: #FEF3C7; border-radius: 10px; border-left: 3px solid var(--el-gold);">
+                    <i class="fa fa-camera" style="color: var(--el-gold); font-size: 14px;"></i>
+                    <span style="font-size: 13px; color: #92400E;">
+                        Recommended: 1200×800px · Max 5MB per image · At least 3 photos for best results
+                    </span>
+                </div>
+
+                <div class="edit-photo-grid">
+
+                    {# Main image #}
+                    <div class="edit-photo-tile {% if safari.main_image %}has-file{% endif %}" data-photo-tile>
+                        <div class="edit-photo-preview">
+                            {% if safari.main_image %}
+                                <img src="{{ safari.main_image.url }}" alt="Main photo">
+                                <span class="edit-photo-existing-badge">Current</span>
+                                <div class="edit-photo-name">Main photo</div>
+                            {% else %}
+                                <img alt="">
+                                <button type="button" class="edit-photo-remove" aria-label="Remove">✕</button>
+                                <div class="edit-photo-name"></div>
+                            {% endif %}
+                        </div>
+                        <div class="edit-photo-icon"><i class="fa fa-camera"></i></div>
+                        <label class="edit-photo-label" for="{{ form.main_image.id_for_label }}">
+                            Main photo <span class="edit-required">*</span>
+                        </label>
+                        {{ form.main_image }}
+                        <div class="edit-photo-info"><i class="fa fa-star"></i><span>Required</span></div>
+                    </div>
+
+                    {# Images 2-8 #}
+                    {% for field_name, label in image_fields %}
+                    <div class="edit-photo-tile {% if field_name.value %}has-file{% endif %}" data-photo-tile>
+                        <div class="edit-photo-preview">
+                            {% if field_name.value %}
+                                <img src="{{ field_name.value.url }}" alt="{{ label }}">
+                                <span class="edit-photo-existing-badge">Current</span>
+                                <div class="edit-photo-name">{{ label }}</div>
+                            {% else %}
+                                <img alt="">
+                                <button type="button" class="edit-photo-remove" aria-label="Remove">✕</button>
+                                <div class="edit-photo-name"></div>
+                            {% endif %}
+                        </div>
+                        <div class="edit-photo-icon"><i class="fa fa-image"></i></div>
+                        <label class="edit-photo-label" for="{{ field_name.id_for_label }}">{{ label }}</label>
+                        {{ field_name }}
+                        <div class="edit-photo-info"><i class="fa fa-plus"></i><span>Optional</span></div>
+                    </div>
+                    {% endfor %}
+
+                </div>
+            </div>
+
+            <!-- STEP NAV -->
+            <div class="edit-step-nav">
+                <button type="button" class="edit-btn edit-btn-secondary" id="btnPrev" disabled>
+                    <i class="fa fa-arrow-left"></i> Back
+                </button>
+                <button type="button" class="edit-btn edit-btn-primary" id="btnNext">
+                    Continue <i class="fa fa-arrow-right"></i>
+                </button>
+                <button type="submit" class="edit-btn edit-btn-save" id="btnSubmit" style="display: none;">
+                    <i class="fa fa-save"></i> Save changes
+                </button>
+                <div class="edit-step-counter" id="stepCounter">
+                    Step 1 of 5 · Safari Basics
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+(function () {
+    'use strict';
+
+    document.addEventListener('DOMContentLoaded', function () {
+
+        const form = document.getElementById('editSafariForm');
+        const steps = form.querySelectorAll('.edit-step');
+        const progressSteps = document.querySelectorAll('.edit-progress-step');
+        const btnPrev = document.getElementById('btnPrev');
+        const btnNext = document.getElementById('btnNext');
+        const btnSubmit = document.getElementById('btnSubmit');
+        const stepCounter = document.getElementById('stepCounter');
+
+        const stepLabels = [
+            'Safari Basics',
+            'Details & Contact',
+            'Inclusions & Itinerary',
+            'Pricing & Listing',
+            'Photos'
+        ];
+
+        let currentStep = 0;
+        const totalSteps = steps.length;
+
+        function showStep(index) {
+            if (index < 0) index = 0;
+            if (index >= totalSteps) index = totalSteps - 1;
+
+            steps.forEach((s, i) => s.classList.toggle('active', i === index));
+            progressSteps.forEach((p, i) => {
+                p.classList.toggle('active', i === index);
+                p.classList.toggle('completed', i < index);
+            });
+
+            btnPrev.disabled = index === 0;
+            btnNext.style.display = index === totalSteps - 1 ? 'none' : 'inline-flex';
+            btnSubmit.style.display = index === totalSteps - 1 ? 'inline-flex' : 'none';
+
+            if (stepCounter) {
+                stepCounter.textContent = 'Step ' + (index + 1) + ' of ' + totalSteps + ' · ' + stepLabels[index];
+            }
+
+            const card = form.closest('.edit-card');
+            if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+            currentStep = index;
+        }
+
+        function validateStep(index) {
+            const step = steps[index];
+            const requiredFields = step.querySelectorAll('[required]');
+            let valid = true;
+            let firstInvalid = null;
+
+            requiredFields.forEach(function (field) {
+                if (field.type === 'hidden') return;
+                if (field.offsetParent === null) return;
+
+                if (field.id === 'id_main_image') {
+                    const hasNewFile = field.files && field.files.length > 0;
+                    const tile = field.closest('[data-photo-tile]');
+                    const hasExisting = tile && tile.classList.contains('has-file');
+
+                    if (!hasNewFile && !hasExisting) {
+                        valid = false;
+                        field.classList.add('field-error');
+                        if (!firstInvalid) firstInvalid = field;
+                    } else {
+                        field.classList.remove('field-error');
+                    }
+                    return;
+                }
+
+                const value = (field.value || '').trim();
+                if (!value) {
+                    valid = false;
+                    field.classList.add('field-error');
+                    if (!firstInvalid) firstInvalid = field;
+                } else {
+                    field.classList.remove('field-error');
+                }
+            });
+
+            if (!valid && firstInvalid) {
+                firstInvalid.focus();
+                firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            return valid;
+        }
+
+        btnNext.addEventListener('click', function () {
+            if (!validateStep(currentStep)) return;
+            showStep(currentStep + 1);
+        });
+
+        btnPrev.addEventListener('click', function () {
+            showStep(currentStep - 1);
+        });
+
+        progressSteps.forEach(function (p, i) {
+            p.addEventListener('click', function () {
+                if (i <= currentStep) {
+                    showStep(i);
+                } else {
+                    for (let j = currentStep; j < i; j++) {
+                        if (!validateStep(j)) { showStep(j); return; }
+                    }
+                    showStep(i);
+                }
+            });
+        });
+
+        /* LISTING TYPE CARDS */
+        const typeCards = form.querySelectorAll('[data-type-card]');
+        const freeRadio = form.querySelector('input[name="listing_type"][value="free"]');
+        const featuredRadio = form.querySelector('input[name="listing_type"][value="featured"]');
+
+        function syncTypeCards() {
+            typeCards.forEach(function (card) {
+                const type = card.getAttribute('data-type-card');
+                let checked = false;
+                if (type === 'free' && freeRadio) checked = freeRadio.checked;
+                if (type === 'featured' && featuredRadio) checked = featuredRadio.checked;
+                card.classList.toggle('selected', checked);
+            });
+        }
+
+        typeCards.forEach(function (card) {
+            card.addEventListener('click', function (e) {
+                if (e.target.tagName === 'INPUT') return;
+                const type = card.getAttribute('data-type-card');
+                if (type === 'free' && freeRadio) freeRadio.checked = true;
+                if (type === 'featured' && featuredRadio) featuredRadio.checked = true;
+                syncTypeCards();
+            });
+        });
+
+        if (freeRadio) freeRadio.addEventListener('change', syncTypeCards);
+        if (featuredRadio) featuredRadio.addEventListener('change', syncTypeCards);
+        syncTypeCards();
+
+        /* PHOTO PREVIEWS & DELETION */
+        document.querySelectorAll('[data-photo-tile]').forEach(function (tile) {
+            const input = tile.querySelector('input[type="file"]');
+            const preview = tile.querySelector('.edit-photo-preview');
+            const previewImg = preview ? preview.querySelector('img') : null;
+            const nameEl = preview ? preview.querySelector('.edit-photo-name') : null;
+            const removeBtn = preview ? preview.querySelector('.edit-photo-remove') : null;
+
+            if (!input || !previewImg) return;
+
+            input.addEventListener('change', function () {
+                const file = this.files && this.files[0];
+                if (!file) return;
+                if (!file.type.startsWith('image/')) return;
+
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    previewImg.src = e.target.result;
+                    if (nameEl) {
+                        const name = file.name.length > 22
+                            ? file.name.substring(0, 19) + '...'
+                            : file.name;
+                        nameEl.textContent = name;
+                    }
+
+                    const existingBadge = preview.querySelector('.edit-photo-existing-badge');
+                    if (existingBadge) existingBadge.remove();
+
+                    tile.classList.add('has-file');
+
+                    if (!preview.querySelector('.edit-photo-remove')) {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'edit-photo-remove';
+                        btn.setAttribute('aria-label', 'Remove');
+                        btn.textContent = '✕';
+                        btn.addEventListener('click', function (ev) {
+                            handleRemove(ev, btn);
+                        });
+                        preview.appendChild(btn);
+                    }
+                };
+                reader.readAsDataURL(file);
+            });
+
+            if (removeBtn) {
+                removeBtn.addEventListener('click', function (e) {
+                    handleRemove(e, removeBtn);
+                });
+            }
+
+            function handleRemove(e, btn) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                const fieldName = input.name;
+                if (fieldName) {
+                    const deleteInput = document.createElement('input');
+                    deleteInput.type = 'hidden';
+                    deleteInput.name = 'delete_' + fieldName;
+                    deleteInput.value = 'true';
+                    form.appendChild(deleteInput);
+                }
+
+                input.value = '';
+                previewImg.src = '';
+                if (nameEl) nameEl.textContent = '';
+                tile.classList.remove('has-file');
+
+                if (btn) btn.remove();
+                const existingBadge = preview.querySelector('.edit-photo-existing-badge');
+                if (existingBadge) existingBadge.remove();
+            }
+        });
+
+        /* FORM SUBMIT */
+        form.addEventListener('submit', function (e) {
+            for (let i = 0; i < totalSteps; i++) {
+                if (!validateStep(i)) {
+                    e.preventDefault();
+                    showStep(i);
+                    alert('Please fix the errors on Step ' + (i + 1) + ' before submitting.');
+                    return;
+                }
+            }
+
+            const overlay = document.getElementById('loadingOverlay');
+            if (overlay) overlay.classList.add('active');
+            btnSubmit.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Saving...';
+            btnSubmit.disabled = true;
+        });
+
+        /* Inline validation */
+        form.querySelectorAll('input, select, textarea').forEach(function (input) {
+            input.addEventListener('blur', function () {
+                if (!this.hasAttribute('required')) return;
+                if (!this.value || !this.value.trim()) {
+                    this.classList.add('field-error');
+                } else {
+                    this.classList.remove('field-error');
+                }
+            });
+            input.addEventListener('input', function () {
+                this.classList.remove('field-error');
+            });
+        });
+
+        showStep(0);
+    });
+})();
+</script>
+
+{% endblock %}

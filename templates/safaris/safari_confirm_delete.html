@@ -1,0 +1,450 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_head %}
+  <meta name="robots" content="noindex, nofollow">
+  <title>Delete Safari — {{ safari.title|truncatechars:40 }} | BnB.co.ke</title>
+{% endblock %}
+
+{% block content %}
+
+<style>
+:root {
+    --safari-brown: #8B6F2E;
+    --safari-brown-dark: #6B531F;
+    --danger: #DC2626;
+    --danger-dark: #B91C1C;
+    --danger-bg: #FEF2F2;
+    --text-primary: #1F2937;
+    --text-secondary: #4B5563;
+    --text-muted: #6B7280;
+    --border-light: #E5E7EB;
+    --bg-subtle: #F9FAFB;
+}
+
+body {
+    background: #f5f7fa;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding: 40px 16px;
+}
+
+.delete-container {
+    max-width: 640px;
+    margin: 0 auto;
+}
+
+/* ============================================
+   MAIN CARD
+   ============================================ */
+.delete-card {
+    background: #fff;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.12);
+    border: 1px solid var(--border-light);
+    animation: fadeIn 0.4s ease-out;
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================
+   DANGER BANNER
+   ============================================ */
+.danger-banner {
+    background: linear-gradient(135deg, var(--danger) 0%, var(--danger-dark) 100%);
+    color: #fff;
+    padding: 32px 28px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+.danger-banner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 20% 80%, rgba(255,255,255,0.15) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(255,255,255,0.1) 0%, transparent 50%);
+    pointer-events: none;
+}
+.danger-icon {
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    position: relative;
+    z-index: 1;
+    animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+.danger-icon i {
+    font-size: 2rem;
+    color: #fff;
+}
+.danger-banner h1 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin: 0 0 8px;
+    position: relative;
+    z-index: 1;
+    letter-spacing: -0.02em;
+}
+.danger-banner p {
+    font-size: 0.95rem;
+    margin: 0;
+    opacity: 0.92;
+    position: relative;
+    z-index: 1;
+    max-width: 380px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.55;
+}
+
+/* ============================================
+   CONTENT
+   ============================================ */
+.delete-content {
+    padding: 28px;
+}
+
+.warning-box {
+    background: var(--danger-bg);
+    border-left: 4px solid var(--danger);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 24px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+.warning-box i {
+    color: var(--danger);
+    font-size: 1.1rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+.warning-box p {
+    margin: 0;
+    color: #7F1D1D;
+    font-size: 0.9rem;
+    line-height: 1.55;
+}
+.warning-box ul {
+    margin: 8px 0 0;
+    padding-left: 18px;
+    color: #7F1D1D;
+    font-size: 0.88rem;
+}
+.warning-box ul li {
+    margin-bottom: 4px;
+}
+
+/* ============================================
+   SAFARI PREVIEW
+   ============================================ */
+.safari-preview {
+    display: flex;
+    gap: 16px;
+    padding: 16px;
+    background: var(--bg-subtle);
+    border-radius: 12px;
+    border: 1px solid var(--border-light);
+    margin-bottom: 24px;
+    align-items: center;
+}
+.safari-preview-image {
+    width: 88px;
+    height: 88px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--safari-brown), #C9A961);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.safari-preview-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.safari-preview-image i {
+    font-size: 1.8rem;
+    color: #fff;
+}
+.safari-preview-info {
+    flex: 1;
+    min-width: 0;
+}
+.safari-preview-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0 0 6px;
+    line-height: 1.3;
+    word-break: break-word;
+}
+.safari-preview-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+.safari-preview-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.safari-preview-meta i {
+    color: var(--safari-brown);
+    font-size: 0.75rem;
+}
+
+/* ============================================
+   ACTIONS
+   ============================================ */
+.delete-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+}
+
+.btn-delete {
+    flex: 1;
+    min-width: 180px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 22px;
+    background: var(--danger);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.25s ease;
+    min-height: 50px;
+    box-shadow: 0 6px 16px -6px rgba(220, 38, 38, 0.5);
+}
+.btn-delete:hover {
+    background: var(--danger-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px -8px rgba(220, 38, 38, 0.6);
+}
+.btn-delete:active {
+    transform: translateY(0);
+}
+.btn-delete:disabled {
+    opacity: 0.7;
+    cursor: wait;
+    transform: none;
+}
+
+.btn-cancel {
+    flex: 1;
+    min-width: 180px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 22px;
+    background: #fff;
+    color: var(--text-primary);
+    border: 1.5px solid var(--border-light);
+    border-radius: 12px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    min-height: 50px;
+}
+.btn-cancel:hover {
+    border-color: var(--safari-brown);
+    color: var(--safari-brown);
+    transform: translateY(-2px);
+    text-decoration: none;
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media (max-width: 640px) {
+    body { padding: 20px 12px; }
+    .danger-banner { padding: 24px 20px; }
+    .danger-banner h1 { font-size: 1.25rem; }
+    .danger-icon { width: 60px; height: 60px; margin-bottom: 14px; }
+    .danger-icon i { font-size: 1.6rem; }
+    .delete-content { padding: 20px; }
+    .delete-actions {
+        flex-direction: column-reverse;
+    }
+    .btn-delete,
+    .btn-cancel {
+        width: 100%;
+        flex: none;
+    }
+    .safari-preview-image {
+        width: 72px;
+        height: 72px;
+    }
+}
+
+@media print {
+    .delete-actions { display: none !important; }
+    body { background: #fff !important; padding: 0; }
+    .delete-card { box-shadow: none; border: 1px solid #ccc; }
+    .danger-banner { background: #eee !important; color: #000 !important; }
+    .danger-banner * { color: #000 !important; }
+}
+</style>
+
+<div class="delete-container">
+
+    {% if messages %}
+    <div style="margin-bottom: 20px;">
+        {% for message in messages %}
+        <div style="padding: 14px 18px; border-radius: 10px; margin-bottom: 10px; font-size: 0.9rem;
+            {% if message.tags == 'error' %}background: #FEF2F2; color: #991B1B; border-left: 4px solid #DC2626;
+            {% elif message.tags == 'warning' %}background: #FFFBEB; color: #92400E; border-left: 4px solid #F59E0B;
+            {% else %}background: #EFF6FF; color: #1E40AF; border-left: 4px solid #3B82F6;{% endif %}">
+            <i class="fa fa-exclamation-circle" style="margin-right: 8px;"></i>
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="delete-card">
+
+        <!-- Danger banner -->
+        <div class="danger-banner">
+            <div class="danger-icon">
+                <i class="fa fa-triangle-exclamation"></i>
+            </div>
+            <h1>Delete Safari?</h1>
+            <p>
+                This action is permanent and cannot be undone.
+                All associated data will be permanently removed.
+            </p>
+        </div>
+
+        <!-- Content -->
+        <div class="delete-content">
+
+            <!-- Safari preview -->
+            <div class="safari-preview">
+                <div class="safari-preview-image">
+                    {% if safari.main_image %}
+                        <img src="{{ safari.main_image.url }}" alt="{{ safari.title }}">
+                    {% else %}
+                        <i class="fa fa-binoculars"></i>
+                    {% endif %}
+                </div>
+                <div class="safari-preview-info">
+                    <h3 class="safari-preview-title">{{ safari.title }}</h3>
+                    <div class="safari-preview-meta">
+                        <span>
+                            <i class="fa fa-map-marker"></i>
+                            {{ safari.get_destination_display }}
+                        </span>
+                        <span>
+                            <i class="fa fa-clock"></i>
+                            {{ safari.get_duration_display }}
+                        </span>
+                        {% if safari.price_per_person %}
+                        <span>
+                            <i class="fa fa-tag"></i>
+                            KSh {{ safari.price_per_person|floatformat:0 }}/person
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Warning details -->
+            <div class="warning-box">
+                <i class="fa fa-exclamation-triangle"></i>
+                <div>
+                    <p><strong>Deleting this safari will permanently remove:</strong></p>
+                    <ul>
+                        <li>The safari package details</li>
+                        <li>All uploaded photos</li>
+                        <li>Itinerary days & inclusions</li>
+                        {% if safari.bookings_count %}
+                        <li><strong>{{ safari.bookings_count }} existing booking{{ safari.bookings_count|pluralize }}</strong> (guests may need to be notified)</li>
+                        {% endif %}
+                        {% if safari.total_reviews %}
+                        <li><strong>{{ safari.total_reviews }} review{{ safari.total_reviews|pluralize }}</strong></li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Form -->
+            <form method="post" id="deleteForm">
+                {% csrf_token %}
+                <div class="delete-actions">
+                    <a href="{% url 'safari_detail' safari.slug %}" class="btn-cancel">
+                        <i class="fa fa-arrow-left"></i>
+                        Cancel — Keep Safari
+                    </a>
+                    <button type="submit" class="btn-delete" id="btnDelete">
+                        <i class="fa fa-trash"></i>
+                        Delete Permanently
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('deleteForm');
+        const btn = document.getElementById('btnDelete');
+
+        if (form && btn) {
+            form.addEventListener('submit', function(e) {
+                const confirmed = confirm(
+                    'Are you absolutely sure you want to delete this safari?\n\n' +
+                    'This action CANNOT be undone. All photos, itinerary, and associated data will be permanently removed.'
+                );
+
+                if (!confirmed) {
+                    e.preventDefault();
+                    return;
+                }
+
+                // Disable button + show loading state
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Deleting...';
+            });
+        }
+    });
+</script>
+{% endblock %}

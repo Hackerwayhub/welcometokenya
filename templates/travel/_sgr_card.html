@@ -1,0 +1,147 @@
+{# templates/travel/_sgr_card.html #}
+<div class="listing-card">
+
+  <div class="image-gallery" id="grid-gallery-{{ sgr.id }}">
+    {% if sgr.main_image %}
+      {% with sgr.all_images as images %}
+        {% if images|length > 0 %}
+          <div class="listing-img-wrapper">
+            <img src="{{ images.0.url }}"
+                 alt="{{ sgr.title }} - Image 1"
+                 class="listing-img clickable-image"
+                 loading="lazy"
+                 onload="this.classList.add('loaded');"
+                 onerror="this.style.display='none';"
+                 data-gallery-id="grid-{{ sgr.id }}"
+                 data-image-index="0"
+                 data-listing-id="{{ sgr.id }}"
+                 data-listing-title="{{ sgr.title }}"
+                 data-listing-location="{{ sgr.get_route_display }}"
+                 data-listing-phone="{{ sgr.host_phone }}"
+                 data-listing-price="{{ sgr.adult_price }}"
+                 data-listing-type="{{ sgr.train_class }}"
+                 data-listing-image="{{ images.0.url }}"
+                 data-listing-guests="{{ sgr.seats_available }}"
+                 data-listing-bedrooms="0"
+                 data-listing-bathrooms="0"
+                 data-listing-description="{{ sgr.description|default:'SGR train ticket'|escapejs }}"
+                 data-all-images='{% for img in images %}{{ img.url }}{% if not forloop.last %},{% endif %}{% endfor %}'>
+
+            {% if images|length > 1 %}
+              <div class="gallery-thumbnails">
+                {% for img in images %}
+                  <div class="gallery-thumbnail {% if forloop.first %}active{% endif %}"
+                       onclick="goToImage('grid-{{ sgr.id }}', {{ forloop.counter0 }}, event)"
+                       role="button"
+                       aria-label="Go to image {{ forloop.counter }} of {{ images|length }}">
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+        {% endif %}
+      {% endwith %}
+    {% else %}
+      <div class="listing-img-wrapper">
+        <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#00695C 0%,#26A69A 100%);"
+             class="clickable-image"
+             data-listing-id="{{ sgr.id }}"
+             data-listing-title="{{ sgr.title }}"
+             data-listing-location="{{ sgr.get_route_display }}"
+             data-listing-phone="{{ sgr.host_phone }}"
+             data-listing-price="{{ sgr.adult_price }}"
+             data-listing-type="{{ sgr.train_class }}"
+             data-listing-guests="{{ sgr.seats_available }}"
+             data-listing-bedrooms="0"
+             data-listing-bathrooms="0">
+          <i class="fa fa-train" aria-hidden="true" style="font-size:4rem;color:white;"></i>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Train class badge -->
+  <div class="property-type-badge train-class" style="top:15px;right:15px;padding:5px 12px;font-size:0.6rem;background:#00695C;color:#fff;">
+    {{ sgr.get_train_class_display }}
+  </div>
+
+  <div class="listing-info" style="padding: 12px 16px 16px 16px;">
+
+    <div class="card-title-row">
+      <h3 class="card-title">
+        <a href="{% url 'sgr_detail' sgr.slug %}" class="card-title-link">
+          {{ sgr.title|default:"SGR Ticket"|title }}
+        </a>
+        {% if sgr.is_verified or sgr.is_approved %}
+          <span class="verified-badge" title="Verified schedule">
+            <i class="fa fa-check-circle" aria-hidden="true"></i>
+          </span>
+        {% endif %}
+      </h3>
+      <span class="card-price" style="color:#00695C;">
+        {% if sgr.adult_price %}
+          Ksh {{ sgr.adult_price|floatformat:0 }}<small>/adult</small>
+        {% else %}
+          <span class="card-price-muted">On request</span>
+        {% endif %}
+      </span>
+    </div>
+
+    <p class="card-location">
+      <i class="fa fa-route" aria-hidden="true" style="color:#00695C;"></i>
+      {{ sgr.get_route_display }}
+    </p>
+
+    <p class="card-location" style="margin-top:-2px;">
+      <i class="fa fa-clock" aria-hidden="true" style="color:#00695C;"></i>
+      {{ sgr.departure_time|time:"H:i" }} → {{ sgr.arrival_time|time:"H:i" }}
+      <span style="color:#888; margin-left:6px;">• {{ sgr.duration_hours }}h</span>
+    </p>
+
+    {% if sgr.has_wifi or sgr.has_power_outlets or sgr.has_air_conditioning or sgr.has_food_service or sgr.has_restroom or sgr.has_luggage_rack or sgr.seats_available %}
+      <div class="amenities-block">
+        <div class="amenities-header">
+          <h4 class="amenities-title">Onboard & availability</h4>
+        </div>
+        <div class="amenities-row-wrap">
+          <div class="amenities-row" aria-label="SGR amenities">
+            {% if sgr.seats_available %}<span class="amenity-item"><i class="fa fa-chair amenity-icon" style="color:#00695C;" aria-hidden="true"></i><span class="amenity-label">{{ sgr.seats_available }} seats</span></span>{% endif %}
+            {% if sgr.has_wifi %}<span class="amenity-item"><i class="fa fa-wifi amenity-icon" style="color:#007bff;" aria-hidden="true"></i><span class="amenity-label">WiFi</span></span>{% endif %}
+            {% if sgr.has_air_conditioning %}<span class="amenity-item"><i class="fa fa-snowflake amenity-icon" style="color:#00bcd4;" aria-hidden="true"></i><span class="amenity-label">AC</span></span>{% endif %}
+            {% if sgr.has_power_outlets %}<span class="amenity-item"><i class="fa fa-plug amenity-icon" style="color:#f39c12;" aria-hidden="true"></i><span class="amenity-label">Power</span></span>{% endif %}
+            {% if sgr.has_food_service %}<span class="amenity-item"><i class="fa fa-utensils amenity-icon" style="color:#e67e22;" aria-hidden="true"></i><span class="amenity-label">Food</span></span>{% endif %}
+            {% if sgr.has_restroom %}<span class="amenity-item"><i class="fa fa-restroom amenity-icon" style="color:#7f8c8d;" aria-hidden="true"></i><span class="amenity-label">Restroom</span></span>{% endif %}
+            {% if sgr.has_luggage_rack %}<span class="amenity-item"><i class="fa fa-suitcase amenity-icon" style="color:#2E7D32;" aria-hidden="true"></i><span class="amenity-label">Luggage</span></span>{% endif %}
+          </div>
+          <a href="{% url 'sgr_detail' sgr.slug %}" class="card-view-btn" title="View SGR schedule">
+            <span class="card-view-btn-label">View</span>
+            <span class="card-view-btn-icon" aria-hidden="true" style="background:rgba(0,105,92,0.08);color:#00695C;border-color:rgba(0,105,92,0.15);">
+              <i class="fa fa-arrow-right"></i>
+            </span>
+          </a>
+        </div>
+      </div>
+    {% else %}
+      <div class="amenities-block amenities-block--no-list">
+        <div class="amenities-header">
+          <h4 class="amenities-title">Explore SGR</h4>
+        </div>
+        <div class="amenities-row-wrap">
+          <div class="amenities-row">
+            <span class="amenity-item">
+              <i class="fa fa-circle-info amenity-icon" style="color:#00695C;" aria-hidden="true"></i>
+              <span class="amenity-label">Route & full schedule</span>
+            </span>
+          </div>
+          <a href="{% url 'sgr_detail' sgr.slug %}" class="card-view-btn" title="View SGR schedule">
+            <span class="card-view-btn-label">View</span>
+            <span class="card-view-btn-icon" aria-hidden="true" style="background:rgba(0,105,92,0.08);color:#00695C;border-color:rgba(0,105,92,0.15);">
+              <i class="fa fa-arrow-right"></i>
+            </span>
+          </a>
+        </div>
+      </div>
+    {% endif %}
+
+  </div>
+</div>

@@ -1,0 +1,1358 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<style>
+:root {
+    --cl-red: #8B6F2E;
+    --cl-red-dark: #6B531F;
+    --cl-navy: #0F1B2D;
+    --cl-slate: #475569;
+    --cl-bg: #F8FAFC;
+    --cl-gold: #D4A017;
+    --cl-green: #059669;
+    --cl-border: #E2E8F0;
+    --radius-lg: 20px;
+    --radius-md: 14px;
+    --radius-sm: 10px;
+    --shadow-card: 0 4px 24px -8px rgba(15, 27, 45, 0.1);
+    --shadow-hover: 0 20px 48px -16px rgba(15, 27, 45, 0.2);
+}
+
+body {
+    background: var(--cl-bg);
+    font-family: -apple-system, 'Inter', 'Segoe UI', Roboto, sans-serif;
+    color: var(--cl-slate);
+    line-height: 1.55;
+    -webkit-text-size-adjust: 100%;
+}
+
+.create-safari-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 24px 20px 80px;
+    overflow-x: hidden;
+}
+
+.page-header { text-align: center; margin-bottom: 28px; padding: 0 12px; }
+.page-header h1 {
+    font-size: clamp(1.5rem, 4vw, 2rem); font-weight: 800;
+    color: var(--cl-navy); letter-spacing: -0.02em; margin: 0 0 8px;
+    word-wrap: break-word;
+}
+.page-header p { font-size: 15px; color: var(--cl-slate); margin: 0; line-height: 1.55; }
+
+.progress-bar-wrap {
+    display: flex; align-items: center; justify-content: flex-start;
+    gap: 8px; margin-bottom: 28px; padding: 0 12px 4px;
+    overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.progress-bar-wrap::-webkit-scrollbar { display: none; }
+
+.progress-step {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 16px; border-radius: 100px;
+    background: #fff; border: 1.5px solid var(--cl-border);
+    color: var(--cl-slate); font-size: 13px; font-weight: 600;
+    white-space: nowrap; transition: all 0.25s ease;
+    flex-shrink: 0; cursor: pointer;
+}
+.progress-step.active { background: var(--cl-navy); border-color: var(--cl-navy); color: #fff; }
+.progress-step.completed {
+    background: rgba(5, 150, 105, 0.1);
+    border-color: rgba(5, 150, 105, 0.35);
+    color: var(--cl-green);
+}
+.progress-step-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: rgba(0, 0, 0, 0.06); font-size: 11px; font-weight: 700; flex-shrink: 0;
+}
+.progress-step.active .progress-step-num { background: rgba(255, 255, 255, 0.2); color: #fff; }
+.progress-step.completed .progress-step-num { background: var(--cl-green); color: #fff; }
+.progress-connector { width: 20px; height: 1.5px; background: var(--cl-border); flex-shrink: 0; }
+
+.listing-card {
+    background: #fff; border-radius: var(--radius-lg);
+    border: 1px solid var(--cl-border); box-shadow: var(--shadow-card);
+    overflow: hidden; animation: fadeIn 0.4s ease-out;
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.alert-custom {
+    padding: 16px 20px; margin: 20px; border-radius: var(--radius-md);
+    border-left: 4px solid; display: flex; align-items: flex-start;
+    gap: 12px; font-size: 14px; line-height: 1.5;
+}
+.alert-custom.success { background: #ECFDF5; border-color: var(--cl-green); color: #065F46; }
+.alert-custom.error { background: #FEF2F2; border-color: var(--cl-red); color: #991B1B; }
+.alert-custom.warning { background: #FFFBEB; border-color: #F59E0B; color: #92400E; }
+.alert-custom.info { background: #EFF6FF; border-color: #3B82F6; color: #1E40AF; }
+.alert-custom i { flex-shrink: 0; margin-top: 2px; }
+
+.form-step { display: none; padding: 28px 24px; }
+.form-step.active { display: block; animation: stepIn 0.35s ease-out; }
+@keyframes stepIn {
+    from { opacity: 0; transform: translateX(10px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+.section-header {
+    margin-bottom: 24px; padding-bottom: 18px;
+    border-bottom: 1px solid var(--cl-border);
+}
+.section-title {
+    font-size: 1.35rem; font-weight: 800; color: var(--cl-navy);
+    letter-spacing: -0.02em; margin: 0 0 6px;
+    display: flex; align-items: center; gap: 12px;
+    word-wrap: break-word;
+}
+.section-title i {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px; border-radius: 10px;
+    background: linear-gradient(135deg, rgba(139, 111, 46, 0.1), rgba(212, 160, 23, 0.08));
+    color: var(--cl-red); font-size: 15px; flex-shrink: 0;
+}
+.section-subtitle { font-size: 14px; color: var(--cl-slate); margin: 0; line-height: 1.55; }
+
+.subsection-title {
+    font-size: 15px; font-weight: 700; color: var(--cl-navy);
+    margin: 24px 0 14px; display: flex; align-items: center;
+    gap: 6px;
+}
+.subsection-title i { color: var(--cl-red); font-size: 14px; }
+.subsection-title:first-of-type { margin-top: 0; }
+
+.form-group { margin-bottom: 20px; }
+.form-label {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; font-weight: 600; color: var(--cl-navy);
+    margin-bottom: 8px; letter-spacing: 0.01em;
+}
+.form-label i { color: var(--cl-slate); font-size: 13px; opacity: 0.75; }
+.required-star { color: var(--cl-red); font-size: 14px; margin-left: 2px; }
+
+.form-label i.fab { font-family: "Font Awesome 6 Brands", "Font Awesome 5 Brands", "FontAwesome"; }
+.form-label i.fa-whatsapp::before { content: "\f232"; }
+
+.form-control,
+select.form-control,
+textarea.form-control {
+    width: 100%; padding: 13px 16px; background: #F8FAFC;
+    border: 1.5px solid var(--cl-border); border-radius: var(--radius-sm);
+    font-size: 15px; color: var(--cl-navy); font-family: inherit;
+    transition: all 0.2s ease; min-height: 46px;
+    -webkit-appearance: none;
+    appearance: none;
+}
+select.form-control {
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    background-size: 16px;
+    padding-right: 40px;
+}
+.form-control::placeholder { color: #94A3B8; }
+.form-control:hover, select.form-control:hover, textarea.form-control:hover { border-color: #CBD5E1; }
+.form-control:focus, select.form-control:focus, textarea.form-control:focus {
+    outline: none; background: #fff; border-color: var(--cl-red);
+    box-shadow: 0 0 0 4px rgba(139, 111, 46, 0.08);
+}
+.form-control.is-valid { border-color: var(--cl-green); background: #F0FDF4; }
+.form-control.is-invalid { border-color: var(--cl-red); background: #FEF2F2; }
+textarea.form-control { min-height: 100px; resize: vertical; line-height: 1.6; }
+
+input[type="file"].form-control { padding: 10px 12px; font-size: 13px; cursor: pointer; }
+input[type="file"].form-control::file-selector-button {
+    background: var(--cl-navy); color: #fff; border: none;
+    padding: 8px 14px; border-radius: 8px; margin-right: 12px;
+    font-weight: 600; font-size: 12px; cursor: pointer; transition: background 0.2s ease;
+}
+input[type="file"].form-control::file-selector-button:hover { background: var(--cl-red); }
+
+.form-tip {
+    display: flex; align-items: flex-start; gap: 8px;
+    margin-top: 8px; font-size: 12.5px; color: var(--cl-slate); line-height: 1.5;
+}
+.form-tip i { color: var(--cl-gold); font-size: 12px; margin-top: 2px; flex-shrink: 0; }
+
+.error-message {
+    display: flex; align-items: flex-start; gap: 8px;
+    margin-top: 6px; padding: 10px 12px;
+    background: #FEF2F2; border-left: 3px solid var(--cl-red);
+    border-radius: 8px; font-size: 13px; color: #991B1B; line-height: 1.5;
+}
+.error-message i { color: var(--cl-red); flex-shrink: 0; margin-top: 1px; }
+
+.field-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+@media (min-width: 640px) {
+    .field-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+    .field-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+}
+
+.capacity-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 12px; margin-bottom: 20px;
+}
+@media (min-width: 640px) {
+    .capacity-grid { grid-template-columns: repeat(4, 1fr); }
+}
+.capacity-item {
+    padding: 18px 12px; background: #F8FAFC;
+    border: 1.5px solid var(--cl-border); border-radius: var(--radius-md);
+    text-align: center; transition: all 0.2s ease;
+}
+.capacity-item:focus-within {
+    border-color: var(--cl-red); background: #fff;
+    box-shadow: 0 0 0 4px rgba(139, 111, 46, 0.08);
+}
+.capacity-icon {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 40px; height: 40px; border-radius: 10px;
+    background: #fff; color: var(--cl-red); font-size: 16px;
+    margin-bottom: 10px; border: 1px solid var(--cl-border);
+}
+.capacity-label {
+    display: block; font-size: 12px; font-weight: 600;
+    color: var(--cl-slate); text-transform: uppercase;
+    letter-spacing: 0.05em; margin-bottom: 8px;
+}
+.capacity-item .form-control {
+    padding: 8px 10px; text-align: center; font-weight: 700;
+    font-size: 15px; min-height: 40px; background: #fff;
+}
+
+.amenities-section-title {
+    font-size: 13px; font-weight: 700; color: var(--cl-navy);
+    letter-spacing: 0.06em; text-transform: uppercase;
+    margin: 24px 0 12px; display: flex; align-items: center;
+    gap: 8px; padding-top: 12px; border-top: 1px solid var(--cl-border);
+}
+.amenities-section-title:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+.amenities-section-title i { color: var(--cl-red); font-size: 12px; }
+
+.amenities-grid {
+    display: grid; grid-template-columns: 1fr; gap: 10px;
+}
+@media (min-width: 480px) { .amenities-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 900px) { .amenities-grid { grid-template-columns: repeat(3, 1fr); } }
+
+.amenity-item {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 12px 14px; background: #F8FAFC;
+    border: 1.5px solid var(--cl-border); border-radius: var(--radius-sm);
+    transition: all 0.2s ease; cursor: pointer;
+    min-height: 52px;
+}
+.amenity-item:hover { background: #fff; border-color: #CBD5E1; }
+.amenity-item:has(input:checked) {
+    background: rgba(5, 150, 105, 0.06);
+    border-color: rgba(5, 150, 105, 0.35);
+}
+.amenity-content {
+    display: flex; align-items: center; gap: 10px;
+    min-width: 0; flex: 1;
+}
+.amenity-icon {
+    color: var(--cl-slate); font-size: 15px; flex-shrink: 0; opacity: 0.85;
+}
+.amenity-item:has(input:checked) .amenity-icon { color: var(--cl-green); opacity: 1; }
+.amenity-label {
+    font-size: 13px; font-weight: 500; color: var(--cl-navy);
+    margin: 0; cursor: pointer; line-height: 1.35;
+    overflow: hidden; text-overflow: ellipsis;
+}
+.amenity-checkbox {
+    width: 20px; height: 20px; border: 2px solid var(--cl-border);
+    border-radius: 6px; cursor: pointer; flex-shrink: 0;
+    position: relative; transition: all 0.15s ease;
+    appearance: none; -webkit-appearance: none; background: #fff;
+}
+.amenity-checkbox:checked { background: var(--cl-green); border-color: var(--cl-green); }
+.amenity-checkbox:checked::after {
+    content: "✓"; position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%); color: #fff;
+    font-size: 12px; font-weight: 700;
+}
+
+.listing-type-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 24px; }
+@media (min-width: 640px) { .listing-type-grid { grid-template-columns: 1fr 1fr; } }
+
+.listing-card-option {
+    position: relative; padding: 24px 20px; background: #F8FAFC;
+    border: 2px solid var(--cl-border); border-radius: var(--radius-md);
+    cursor: pointer; text-align: center; transition: all 0.25s ease; overflow: hidden;
+}
+.listing-card-option:hover {
+    background: #fff; border-color: #CBD5E1;
+    transform: translateY(-2px); box-shadow: var(--shadow-card);
+}
+.listing-card-option.selected {
+    background: #fff; border-color: var(--cl-navy); box-shadow: var(--shadow-hover);
+}
+.featured-badge {
+    position: absolute; top: 12px; right: -28px;
+    background: linear-gradient(135deg, #D4A017, #B8860B);
+    color: #fff; padding: 4px 32px; transform: rotate(45deg);
+    font-size: 10px; font-weight: 800; letter-spacing: 0.06em;
+    text-transform: uppercase; box-shadow: 0 2px 8px rgba(212, 160, 23, 0.4);
+}
+.card-icon { font-size: 32px; color: var(--cl-navy); margin-bottom: 14px; }
+.listing-card-option.selected .card-icon { color: var(--cl-red); }
+.card-title { font-size: 16px; font-weight: 700; color: var(--cl-navy); margin: 0 0 8px; }
+.card-price {
+    font-size: 24px; font-weight: 800; color: var(--cl-navy);
+    margin: 0 0 16px; letter-spacing: -0.02em;
+}
+.listing-card-option.selected .card-price { color: var(--cl-red); }
+.card-features { text-align: left; margin-bottom: 16px; }
+.card-features ul {
+    list-style: none; padding: 0; margin: 0;
+    display: flex; flex-direction: column; gap: 6px;
+}
+.card-features li {
+    font-size: 12.5px; color: var(--cl-slate);
+    line-height: 1.4; padding-left: 18px; position: relative;
+}
+.card-features li::before {
+    content: "✓"; position: absolute; left: 0; top: 0;
+    color: var(--cl-green); font-weight: 700; font-size: 11px;
+}
+.listing-radio { position: absolute; opacity: 0; pointer-events: none; }
+.listing-radio-label {
+    display: inline-block; padding: 8px 20px; background: #F1F5F9;
+    border-radius: 100px; font-size: 12px; font-weight: 700;
+    color: var(--cl-navy); transition: all 0.2s ease;
+}
+.listing-card-option.selected .listing-radio-label { background: var(--cl-navy); color: #fff; }
+
+.photo-upload-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 12px; margin-bottom: 20px;
+}
+@media (min-width: 768px) { .photo-upload-grid { grid-template-columns: repeat(4, 1fr); } }
+
+.photo-upload-item {
+    position: relative; padding: 16px 12px; background: #F8FAFC;
+    border: 2px dashed var(--cl-border); border-radius: var(--radius-sm);
+    text-align: center; transition: all 0.2s ease; cursor: pointer;
+    min-height: 140px; overflow: hidden;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+}
+.photo-upload-item:hover { background: #fff; border-color: var(--cl-red); }
+.photo-upload-item.has-file {
+    background: #0F1B2D; border-style: solid; border-color: var(--cl-green);
+    padding: 0;
+}
+.upload-icon {
+    font-size: 22px; color: var(--cl-slate);
+    margin-bottom: 8px; transition: color 0.2s ease;
+}
+.photo-upload-item:hover .upload-icon { color: var(--cl-red); }
+.upload-label {
+    display: block; font-size: 12px; font-weight: 600;
+    color: var(--cl-navy); margin: 0; cursor: pointer; line-height: 1.35;
+}
+.upload-label .required-star { font-size: 13px; }
+.upload-info {
+    margin-top: 8px; font-size: 11px; color: var(--cl-slate);
+    display: flex; flex-direction: column; align-items: center;
+    gap: 3px; line-height: 1.3;
+}
+.upload-info i { font-size: 10px; color: var(--cl-slate); opacity: 0.7; }
+.photo-upload-item input[type="file"] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer;
+    width: 100%; height: 100%; z-index: 3;
+}
+
+.photo-preview {
+    display: none;
+    position: absolute; inset: 0;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: #000;
+    z-index: 2;
+}
+.photo-upload-item.has-file .photo-preview { display: block; }
+.photo-preview img {
+    width: 100%; height: 100%;
+    object-fit: cover; display: block;
+}
+.photo-preview-remove {
+    position: absolute; top: 6px; right: 6px;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: rgba(0, 0, 0, 0.75); color: #fff;
+    border: 1.5px solid rgba(255,255,255,0.3);
+    cursor: pointer; display: flex; align-items: center;
+    justify-content: center; font-size: 12px;
+    z-index: 4; transition: background 0.2s ease;
+    font-family: inherit;
+}
+.photo-preview-remove:hover { background: var(--cl-red); }
+.photo-preview-label {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 8px 10px 6px;
+    background: linear-gradient(to top, rgba(0,0,0,0.85), transparent);
+    color: #fff; font-size: 10px; font-weight: 600;
+    text-align: center; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+    z-index: 3;
+}
+
+.price-input-wrap {
+    display: flex; border-radius: var(--radius-sm); overflow: hidden;
+    border: 1.5px solid var(--cl-border); transition: all 0.2s ease;
+}
+.price-input-wrap:focus-within {
+    border-color: var(--cl-red); box-shadow: 0 0 0 4px rgba(139, 111, 46, 0.08);
+}
+.price-prefix {
+    display: flex; align-items: center; justify-content: center;
+    padding: 0 16px; background: var(--cl-navy); color: #fff;
+    font-weight: 700; font-size: 13px; letter-spacing: 0.04em; flex-shrink: 0;
+}
+.price-input-wrap .form-control { border: none; border-radius: 0; background: #F8FAFC; }
+.price-input-wrap .form-control:focus { box-shadow: none; border: none; }
+
+.checkbox-row { display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 640px) { .checkbox-row { grid-template-columns: repeat(2, 1fr); } }
+
+.checkbox-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 14px; background: #F8FAFC;
+    border: 1.5px solid var(--cl-border); border-radius: var(--radius-sm);
+    cursor: pointer; transition: all 0.2s ease;
+    min-height: 48px;
+}
+.checkbox-item:hover { background: #fff; border-color: #CBD5E1; }
+.checkbox-item input[type="checkbox"] {
+    width: 20px; height: 20px; flex-shrink: 0;
+    accent-color: var(--cl-green); cursor: pointer;
+}
+.checkbox-item label {
+    font-size: 13px; font-weight: 500; color: var(--cl-navy);
+    margin: 0; cursor: pointer; line-height: 1.4;
+}
+
+.step-nav {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; padding: 20px 24px;
+    border-top: 1px solid var(--cl-border); background: #F8FAFC;
+    flex-wrap: wrap;
+}
+
+.btn-nav {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px; padding: 12px 24px; border-radius: 100px;
+    border: 1.5px solid transparent; font-weight: 700; font-size: 14px;
+    font-family: inherit; cursor: pointer; transition: all 0.25s ease;
+    min-height: 46px; text-decoration: none;
+}
+.btn-nav-primary {
+    background: var(--cl-red); color: #fff;
+    box-shadow: 0 8px 20px -8px rgba(139, 111, 46, 0.5);
+}
+.btn-nav-primary:hover {
+    background: var(--cl-red-dark); color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px -8px rgba(139, 111, 46, 0.65);
+}
+.btn-nav-secondary {
+    background: #fff; color: var(--cl-navy); border-color: var(--cl-border);
+}
+.btn-nav-secondary:hover { border-color: var(--cl-navy); }
+.btn-nav-secondary:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-nav-submit {
+    background: var(--cl-green); color: #fff;
+    box-shadow: 0 8px 20px -8px rgba(5, 150, 105, 0.5);
+}
+.btn-nav-submit:hover { background: #047857; color: #fff; transform: translateY(-2px); }
+
+@media (max-width: 640px) {
+    .create-safari-container { padding: 16px 14px 60px; }
+    .page-header { margin-bottom: 20px; }
+    .progress-bar-wrap { margin-bottom: 20px; padding: 0 4px 4px; }
+    .form-step { padding: 20px 18px; }
+    .section-title { font-size: 1.15rem; gap: 10px; }
+    .section-title i { width: 32px; height: 32px; font-size: 13px; }
+    .subsection-title { font-size: 14px; margin: 20px 0 12px; }
+    .step-nav { padding: 16px 18px; flex-direction: column-reverse; }
+    .btn-nav { width: 100%; }
+    .progress-step { font-size: 12px; padding: 8px 12px; }
+    .progress-step-num { width: 20px; height: 20px; font-size: 10px; }
+    .capacity-item { padding: 14px 10px; }
+    .capacity-icon { width: 36px; height: 36px; font-size: 14px; margin-bottom: 8px; }
+    .capacity-label { font-size: 11px; }
+    .photo-upload-grid { gap: 10px; }
+    .photo-upload-item { min-height: 120px; padding: 14px 10px; }
+    .listing-card-option { padding: 20px 16px; }
+    .form-control { font-size: 16px; }
+    .alert-custom { padding: 14px 16px; margin: 16px; font-size: 13px; }
+}
+
+@media (max-width: 480px) {
+    .create-safari-container { padding: 14px 12px 48px; }
+    .form-step { padding: 18px 14px; }
+    .section-header { margin-bottom: 18px; padding-bottom: 14px; }
+    .photo-upload-item { min-height: 110px; padding: 12px 8px; }
+    .upload-icon { font-size: 20px; margin-bottom: 6px; }
+    .upload-label { font-size: 11px; }
+    .upload-info { font-size: 10px; margin-top: 6px; }
+    .checkbox-item { padding: 10px 12px; }
+    .amenity-item { padding: 10px 12px; min-height: 48px; }
+    .amenity-label { font-size: 12px; }
+}
+
+@media (max-width: 360px) {
+    .photo-upload-grid { grid-template-columns: 1fr; }
+    .photo-upload-item { min-height: 130px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .form-step, .listing-card, .progress-step, .btn-nav, .photo-preview {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+input[name="listing_type"][type="radio"] { position: absolute; opacity: 0; }
+</style>
+
+<div class="create-safari-container">
+
+    <div class="page-header">
+        <h1>List your safari</h1>
+        <p>Fill in the details below. We'll review your safari package within 24 hours.</p>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-bar-wrap" id="progressBar">
+        <div class="progress-step active" data-step="0">
+            <span class="progress-step-num">1</span><span>Basics</span>
+        </div>
+        <div class="progress-connector"></div>
+        <div class="progress-step" data-step="1">
+            <span class="progress-step-num">2</span><span>Details</span>
+        </div>
+        <div class="progress-connector"></div>
+        <div class="progress-step" data-step="2">
+            <span class="progress-step-num">3</span><span>Inclusions</span>
+        </div>
+        <div class="progress-connector"></div>
+        <div class="progress-step" data-step="3">
+            <span class="progress-step-num">4</span><span>Photos</span>
+        </div>
+        <div class="progress-connector"></div>
+        <div class="progress-step" data-step="4">
+            <span class="progress-step-num">5</span><span>Pricing</span>
+        </div>
+    </div>
+
+    <div class="listing-card">
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert-custom {{ message.tags }}">
+                    <i class="fa fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-circle{% elif message.tags == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %}"></i>
+                    <div>{{ message }}</div>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data" novalidate id="safariForm">
+            {% csrf_token %}
+
+            <!-- ============================================
+                 STEP 1 — BASICS
+                 ============================================ -->
+            <div class="form-step active" data-step="0">
+                <div class="section-header">
+                    <h2 class="section-title"><i class="fa fa-binoculars"></i> Safari basics</h2>
+                    <p class="section-subtitle">What kind of safari are you offering, and where?</p>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.title.id_for_label }}">
+                        <i class="fa fa-pencil-alt"></i>
+                        Safari title <span class="required-star">*</span>
+                    </label>
+                    {{ form.title }}
+                    <div class="form-tip">
+                        <i class="fa fa-lightbulb"></i>
+                        <span>Make it catchy — e.g. "3-Day Maasai Mara Luxury Safari"</span>
+                    </div>
+                    {% if form.title.errors %}
+                        <div class="error-message">
+                            <i class="fa fa-exclamation-circle"></i>
+                            <span>{{ form.title.errors|join:" " }}</span>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.description.id_for_label }}">
+                        <i class="fa fa-align-left"></i>
+                        Description <span class="required-star">*</span>
+                    </label>
+                    {{ form.description }}
+                    <div class="form-tip">
+                        <i class="fa fa-lightbulb"></i>
+                        <span>Highlight the experience, wildlife you'll see, and what makes it special</span>
+                    </div>
+                    {% if form.description.errors %}
+                        <div class="error-message">
+                            <i class="fa fa-exclamation-circle"></i>
+                            <span>{{ form.description.errors|join:" " }}</span>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="field-grid cols-2">
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.safari_type.id_for_label }}">
+                            <i class="fa fa-compass"></i>
+                            Safari type <span class="required-star">*</span>
+                        </label>
+                        {{ form.safari_type }}
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.destination.id_for_label }}">
+                            <i class="fa fa-map-marker-alt"></i>
+                            Destination <span class="required-star">*</span>
+                        </label>
+                        {{ form.destination }}
+                    </div>
+                </div>
+
+                <div class="field-grid cols-2">
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.specific_location.id_for_label }}">
+                            <i class="fa fa-map-pin"></i>
+                            Specific location / camp
+                        </label>
+                        {{ form.specific_location }}
+                        <div class="form-tip">
+                            <i class="fa fa-info-circle"></i>
+                            <span>e.g. Mara North Conservancy, Olare Motorogi</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.duration.id_for_label }}">
+                            <i class="fa fa-clock"></i>
+                            Duration category <span class="required-star">*</span>
+                        </label>
+                        {{ form.duration }}
+                    </div>
+                </div>
+
+                <div class="field-grid cols-2">
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.duration_days.id_for_label }}">
+                            <i class="fa fa-calendar-days"></i> Number of days
+                        </label>
+                        {{ form.duration_days }}
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.duration_nights.id_for_label }}">
+                            <i class="fa fa-moon"></i> Number of nights
+                        </label>
+                        {{ form.duration_nights }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================
+                 STEP 2 — DETAILS
+                 ============================================ -->
+            <div class="form-step" data-step="1">
+                <div class="section-header">
+                    <h2 class="section-title"><i class="fa fa-list-ul"></i> Safari details</h2>
+                    <p class="section-subtitle">Group settings, accommodation, and contact info</p>
+                </div>
+
+                <h3 class="subsection-title"><i class="fa fa-users"></i> Group & difficulty</h3>
+
+                <div class="field-grid cols-2">
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.group_type.id_for_label }}">
+                            <i class="fa fa-users"></i> Group type
+                        </label>
+                        {{ form.group_type }}
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.difficulty.id_for_label }}">
+                            <i class="fa fa-hiking"></i> Difficulty
+                        </label>
+                        {{ form.difficulty }}
+                    </div>
+                </div>
+
+                <div class="capacity-grid">
+                    <div class="capacity-item">
+                        <div class="capacity-icon"><i class="fa fa-user-plus"></i></div>
+                        <label class="capacity-label" for="{{ form.min_guests.id_for_label }}">Min</label>
+                        {{ form.min_guests }}
+                    </div>
+                    <div class="capacity-item">
+                        <div class="capacity-icon"><i class="fa fa-users"></i></div>
+                        <label class="capacity-label" for="{{ form.max_guests.id_for_label }}">Max</label>
+                        {{ form.max_guests }}
+                    </div>
+                    <div class="capacity-item">
+                        <div class="capacity-icon"><i class="fa fa-child"></i></div>
+                        <label class="capacity-label" for="{{ form.min_age.id_for_label }}">Min age</label>
+                        {{ form.min_age }}
+                    </div>
+                </div>
+
+                <h3 class="subsection-title"><i class="fa fa-bed"></i> Accommodation</h3>
+
+                <div class="field-grid cols-2">
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.accommodation_type.id_for_label }}">
+                            <i class="fa fa-building"></i> Accommodation type
+                        </label>
+                        {{ form.accommodation_type }}
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.accommodation_name.id_for_label }}">
+                            <i class="fa fa-sign"></i> Lodge / camp name
+                        </label>
+                        {{ form.accommodation_name }}
+                    </div>
+                </div>
+
+                <h3 class="subsection-title"><i class="fa fa-building-columns"></i> Operator</h3>
+
+                <div class="field-grid cols-2">
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.company.id_for_label }}">
+                            <i class="fa fa-briefcase"></i> Linked company (optional)
+                        </label>
+                        {{ form.company }}
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.company_name.id_for_label }}">
+                            <i class="fa fa-sign"></i> Company name
+                        </label>
+                        {{ form.company_name }}
+                    </div>
+                </div>
+
+                <h3 class="subsection-title"><i class="fa fa-address-book"></i> Contact</h3>
+
+                <div class="field-grid cols-2">
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.host_name.id_for_label }}">
+                            <i class="fa fa-user"></i> Contact name
+                        </label>
+                        {{ form.host_name }}
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.host_email.id_for_label }}">
+                            <i class="fa fa-envelope"></i> Email
+                        </label>
+                        {{ form.host_email }}
+                    </div>
+                </div>
+
+                <div class="field-grid cols-2">
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.host_phone.id_for_label }}">
+                            <i class="fa fa-phone"></i> Phone <span class="required-star">*</span>
+                        </label>
+                        {{ form.host_phone }}
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.host_whatsapp.id_for_label }}">
+                            <i class="fab fa-whatsapp" style="color: #25D366;"></i>
+                            WhatsApp <span class="required-star">*</span>
+                        </label>
+                        {{ form.host_whatsapp }}
+                    </div>
+                </div>
+
+                <h3 class="subsection-title"><i class="fa fa-calendar-check"></i> Availability & virtual tour</h3>
+
+                <div class="field-grid cols-2">
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.available_from.id_for_label }}">
+                            <i class="fa fa-calendar"></i> Available from
+                        </label>
+                        {{ form.available_from }}
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.available_to.id_for_label }}">
+                            <i class="fa fa-calendar"></i> Available to
+                        </label>
+                        {{ form.available_to }}
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.departure_days.id_for_label }}">
+                        <i class="fa fa-calendar-day"></i> Departure days
+                    </label>
+                    {{ form.departure_days }}
+                    <div class="form-tip">
+                        <i class="fa fa-info-circle"></i>
+                        <span>e.g. Daily, Mon/Wed/Fri, On request</span>
+                    </div>
+                </div>
+
+                <div class="field-grid cols-2">
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.virtual_tour_url.id_for_label }}">
+                            <i class="fa fa-vr-cardboard"></i> Virtual tour URL (optional)
+                        </label>
+                        {{ form.virtual_tour_url }}
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.youtube_video_id.id_for_label }}">
+                            <i class="fab fa-youtube"></i> YouTube video ID (optional)
+                        </label>
+                        {{ form.youtube_video_id }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================
+                 STEP 3 — INCLUSIONS
+                 ============================================ -->
+            <div class="form-step" data-step="2">
+                <div class="section-header">
+                    <h2 class="section-title"><i class="fa fa-star"></i> What's included</h2>
+                    <p class="section-subtitle">Tell guests what they get with this safari</p>
+                </div>
+
+                <h4 class="amenities-section-title"><i class="fa fa-check-circle"></i> Standard inclusions</h4>
+                <div class="amenities-grid">
+                    <div class="amenity-item">
+                        <div class="amenity-content">
+                            <i class="fa fa-ticket amenity-icon"></i>
+                            <label class="amenity-label" for="{{ form.includes_park_fees.id_for_label }}">{{ form.includes_park_fees.label }}</label>
+                        </div>
+                        {{ form.includes_park_fees }}
+                    </div>
+                    <div class="amenity-item">
+                        <div class="amenity-content">
+                            <i class="fa fa-bed amenity-icon"></i>
+                            <label class="amenity-label" for="{{ form.includes_accommodation.id_for_label }}">{{ form.includes_accommodation.label }}</label>
+                        </div>
+                        {{ form.includes_accommodation }}
+                    </div>
+                    <div class="amenity-item">
+                        <div class="amenity-content">
+                            <i class="fa fa-utensils amenity-icon"></i>
+                            <label class="amenity-label" for="{{ form.includes_meals.id_for_label }}">{{ form.includes_meals.label }}</label>
+                        </div>
+                        {{ form.includes_meals }}
+                    </div>
+                    <div class="amenity-item">
+                        <div class="amenity-content">
+                            <i class="fa fa-jeep amenity-icon"></i>
+                            <label class="amenity-label" for="{{ form.includes_transport.id_for_label }}">{{ form.includes_transport.label }}</label>
+                        </div>
+                        {{ form.includes_transport }}
+                    </div>
+                    <div class="amenity-item">
+                        <div class="amenity-content">
+                            <i class="fa fa-user-tie amenity-icon"></i>
+                            <label class="amenity-label" for="{{ form.includes_guide.id_for_label }}">{{ form.includes_guide.label }}</label>
+                        </div>
+                        {{ form.includes_guide }}
+                    </div>
+                    <div class="amenity-item">
+                        <div class="amenity-content">
+                            <i class="fa fa-plane amenity-icon"></i>
+                            <label class="amenity-label" for="{{ form.includes_flights.id_for_label }}">{{ form.includes_flights.label }}</label>
+                        </div>
+                        {{ form.includes_flights }}
+                    </div>
+                    <div class="amenity-item">
+                        <div class="amenity-content">
+                            <i class="fa fa-car-side amenity-icon"></i>
+                            <label class="amenity-label" for="{{ form.includes_airport_transfer.id_for_label }}">{{ form.includes_airport_transfer.label }}</label>
+                        </div>
+                        {{ form.includes_airport_transfer }}
+                    </div>
+                </div>
+
+                <h3 class="subsection-title" style="margin-top: 28px;"><i class="fa fa-list-check"></i> Detailed inclusions & exclusions</h3>
+
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.price_includes.id_for_label }}">
+                        <i class="fa fa-check-double"></i> What's included
+                    </label>
+                    {{ form.price_includes }}
+                    <div class="form-tip">
+                        <i class="fa fa-info-circle"></i>
+                        <span>e.g. Park fees, meals, accommodation, transport — comma separated</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.price_excludes.id_for_label }}">
+                        <i class="fa fa-times-circle"></i> What's excluded
+                    </label>
+                    {{ form.price_excludes }}
+                    <div class="form-tip">
+                        <i class="fa fa-info-circle"></i>
+                        <span>e.g. International flights, tips, personal items — comma separated</span>
+                    </div>
+                </div>
+
+                <h3 class="subsection-title"><i class="fa fa-route"></i> Itinerary summary</h3>
+
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.itinerary_summary.id_for_label }}">
+                        <i class="fa fa-map"></i> Day-by-day itinerary
+                    </label>
+                    {{ form.itinerary_summary }}
+                    <div class="form-tip">
+                        <i class="fa fa-info-circle"></i>
+                        <span>e.g. Day 1: Nairobi → Maasai Mara · Day 2: Full-day game drive · Day 3: Return</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================
+                 STEP 4 — PHOTOS WITH LIVE PREVIEW
+                 ============================================ -->
+            <div class="form-step" data-step="3">
+                <div class="section-header">
+                    <h2 class="section-title"><i class="fa fa-images"></i> Safari photos</h2>
+                    <p class="section-subtitle">High-quality photos attract more bookings</p>
+                </div>
+
+                <div class="form-tip" style="margin-bottom: 20px; padding: 12px 14px; background: #FEF3C7; border-radius: 10px; border-left: 3px solid var(--cl-gold);">
+                    <i class="fa fa-camera" style="color: var(--cl-gold); font-size: 14px;"></i>
+                    <span style="font-size: 13px; color: #92400E;">
+                        Use natural light · Show wildlife, camp & scenery · Keep each photo under 5MB · Upload at least 3
+                    </span>
+                </div>
+
+                <div class="photo-upload-grid">
+
+                    <div class="photo-upload-item" data-photo-tile>
+                        <div class="photo-preview">
+                            <img alt="">
+                            <button type="button" class="photo-preview-remove" aria-label="Remove photo">✕</button>
+                            <div class="photo-preview-label"></div>
+                        </div>
+                        <div class="upload-icon"><i class="fa fa-camera"></i></div>
+                        <label class="upload-label" for="{{ form.main_image.id_for_label }}">
+                            Main photo <span class="required-star">*</span>
+                        </label>
+                        {{ form.main_image }}
+                        <div class="upload-info"><i class="fa fa-star"></i><span>Required</span></div>
+                    </div>
+
+                    <div class="photo-upload-item" data-photo-tile>
+                        <div class="photo-preview">
+                            <img alt="">
+                            <button type="button" class="photo-preview-remove" aria-label="Remove photo">✕</button>
+                            <div class="photo-preview-label"></div>
+                        </div>
+                        <div class="upload-icon"><i class="fa fa-image"></i></div>
+                        <label class="upload-label" for="{{ form.image_2.id_for_label }}">Photo 2</label>
+                        {{ form.image_2 }}
+                        <div class="upload-info"><i class="fa fa-plus"></i><span>Optional</span></div>
+                    </div>
+
+                    <div class="photo-upload-item" data-photo-tile>
+                        <div class="photo-preview">
+                            <img alt="">
+                            <button type="button" class="photo-preview-remove" aria-label="Remove photo">✕</button>
+                            <div class="photo-preview-label"></div>
+                        </div>
+                        <div class="upload-icon"><i class="fa fa-image"></i></div>
+                        <label class="upload-label" for="{{ form.image_3.id_for_label }}">Photo 3</label>
+                        {{ form.image_3 }}
+                        <div class="upload-info"><i class="fa fa-plus"></i><span>Optional</span></div>
+                    </div>
+
+                    <div class="photo-upload-item" data-photo-tile>
+                        <div class="photo-preview">
+                            <img alt="">
+                            <button type="button" class="photo-preview-remove" aria-label="Remove photo">✕</button>
+                            <div class="photo-preview-label"></div>
+                        </div>
+                        <div class="upload-icon"><i class="fa fa-image"></i></div>
+                        <label class="upload-label" for="{{ form.image_4.id_for_label }}">Photo 4</label>
+                        {{ form.image_4 }}
+                        <div class="upload-info"><i class="fa fa-plus"></i><span>Optional</span></div>
+                    </div>
+
+                    <div class="photo-upload-item" data-photo-tile>
+                        <div class="photo-preview">
+                            <img alt="">
+                            <button type="button" class="photo-preview-remove" aria-label="Remove photo">✕</button>
+                            <div class="photo-preview-label"></div>
+                        </div>
+                        <div class="upload-icon"><i class="fa fa-image"></i></div>
+                        <label class="upload-label" for="{{ form.image_5.id_for_label }}">Photo 5</label>
+                        {{ form.image_5 }}
+                        <div class="upload-info"><i class="fa fa-plus"></i><span>Optional</span></div>
+                    </div>
+
+                    <div class="photo-upload-item" data-photo-tile>
+                        <div class="photo-preview">
+                            <img alt="">
+                            <button type="button" class="photo-preview-remove" aria-label="Remove photo">✕</button>
+                            <div class="photo-preview-label"></div>
+                        </div>
+                        <div class="upload-icon"><i class="fa fa-image"></i></div>
+                        <label class="upload-label" for="{{ form.image_6.id_for_label }}">Photo 6</label>
+                        {{ form.image_6 }}
+                        <div class="upload-info"><i class="fa fa-plus"></i><span>Optional</span></div>
+                    </div>
+
+                    <div class="photo-upload-item" data-photo-tile>
+                        <div class="photo-preview">
+                            <img alt="">
+                            <button type="button" class="photo-preview-remove" aria-label="Remove photo">✕</button>
+                            <div class="photo-preview-label"></div>
+                        </div>
+                        <div class="upload-icon"><i class="fa fa-image"></i></div>
+                        <label class="upload-label" for="{{ form.image_7.id_for_label }}">Photo 7</label>
+                        {{ form.image_7 }}
+                        <div class="upload-info"><i class="fa fa-plus"></i><span>Optional</span></div>
+                    </div>
+
+                    <div class="photo-upload-item" data-photo-tile>
+                        <div class="photo-preview">
+                            <img alt="">
+                            <button type="button" class="photo-preview-remove" aria-label="Remove photo">✕</button>
+                            <div class="photo-preview-label"></div>
+                        </div>
+                        <div class="upload-icon"><i class="fa fa-image"></i></div>
+                        <label class="upload-label" for="{{ form.image_8.id_for_label }}">Photo 8</label>
+                        {{ form.image_8 }}
+                        <div class="upload-info"><i class="fa fa-plus"></i><span>Optional</span></div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ============================================
+                 STEP 5 — PRICING & LISTING TYPE
+                 ============================================ -->
+            <div class="form-step" data-step="4">
+                <div class="section-header">
+                    <h2 class="section-title"><i class="fa fa-money-bill-wave"></i> Pricing & listing type</h2>
+                    <p class="section-subtitle">Set your price and choose how you want to list</p>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.price_per_person.id_for_label }}">
+                        <i class="fa fa-tag"></i>
+                        Price per person (KES) <span class="required-star">*</span>
+                    </label>
+                    <div class="price-input-wrap">
+                        <span class="price-prefix">KES</span>
+                        {{ form.price_per_person }}
+                    </div>
+                    <div class="form-tip">
+                        <i class="fa fa-info-circle"></i>
+                        <span>Per person, based on shared accommodation</span>
+                    </div>
+                    {% if form.price_per_person.errors %}
+                        <div class="error-message">
+                            <i class="fa fa-exclamation-circle"></i>
+                            <span>{{ form.price_per_person.errors|join:" " }}</span>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="field-grid cols-2">
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.price_child.id_for_label }}">
+                            <i class="fa fa-child"></i> Child price (KES)
+                        </label>
+                        <div class="price-input-wrap">
+                            <span class="price-prefix">KES</span>
+                            {{ form.price_child }}
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.single_supplement.id_for_label }}">
+                            <i class="fa fa-user"></i> Single supplement (KES)
+                        </label>
+                        <div class="price-input-wrap">
+                            <span class="price-prefix">KES</span>
+                            {{ form.single_supplement }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.deposit_required.id_for_label }}">
+                        <i class="fa fa-hand-holding-usd"></i> Deposit required (KES)
+                    </label>
+                    <div class="price-input-wrap">
+                        <span class="price-prefix">KES</span>
+                        {{ form.deposit_required }}
+                    </div>
+                    <div class="form-tip">
+                        <i class="fa fa-info-circle"></i>
+                        <span>Leave blank if no deposit is required</span>
+                    </div>
+                </div>
+
+                <h3 class="subsection-title"><i class="fa fa-crown" style="color: var(--cl-gold);"></i> Listing type</h3>
+
+                <div class="listing-type-grid">
+                    <div class="listing-card-option selected" id="free-listing-card">
+                        <div class="card-icon"><i class="fa fa-gift"></i></div>
+                        <h4 class="card-title">Free listing</h4>
+                        <div class="card-price">KES 0</div>
+                        <div class="card-features">
+                            <ul>
+                                <li>Basic listing on the site</li>
+                                <li>10% commission per booking</li>
+                                <li>Standard visibility</li>
+                            </ul>
+                        </div>
+                        {% for radio in form.listing_type %}
+                            {% if radio.data.value == 'free' %}{{ radio.tag }}{% endif %}
+                        {% endfor %}
+                        <span class="listing-radio-label">Selected</span>
+                    </div>
+
+                    <div class="listing-card-option" id="featured-listing-card">
+                        <div class="featured-badge">Popular</div>
+                        <div class="card-icon"><i class="fa fa-crown"></i></div>
+                        <h4 class="card-title">Featured listing</h4>
+                        <div class="card-price">KES 2,000</div>
+                        <div class="card-features">
+                            <ul>
+                                <li>Top of search results</li>
+                                <li>10× more visibility</li>
+                                <li>Social media promotion</li>
+                            </ul>
+                        </div>
+                        {% for radio in form.listing_type %}
+                            {% if radio.data.value == 'featured' %}{{ radio.tag }}{% endif %}
+                        {% endfor %}
+                        <span class="listing-radio-label">Upgrade</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================
+                 STEP NAVIGATION
+                 ============================================ -->
+            <div class="step-nav">
+                <button type="button" class="btn-nav btn-nav-secondary" id="btnPrev" disabled>
+                    <i class="fa fa-arrow-left"></i> Back
+                </button>
+                <button type="button" class="btn-nav btn-nav-primary" id="btnNext">
+                    Continue <i class="fa fa-arrow-right"></i>
+                </button>
+                <button type="submit" class="btn-nav btn-nav-submit" id="btnSubmit" style="display: none;">
+                    <i class="fa fa-paper-plane"></i> Submit safari
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+(function () {
+    'use strict';
+
+    document.addEventListener('DOMContentLoaded', function () {
+
+        const form = document.getElementById('safariForm');
+        const steps = form.querySelectorAll('.form-step');
+        const progressSteps = document.querySelectorAll('.progress-step');
+        const btnPrev = document.getElementById('btnPrev');
+        const btnNext = document.getElementById('btnNext');
+        const btnSubmit = document.getElementById('btnSubmit');
+
+        let currentStep = 0;
+        const totalSteps = steps.length;
+
+        function showStep(index) {
+            if (index < 0) index = 0;
+            if (index >= totalSteps) index = totalSteps - 1;
+
+            steps.forEach((s, i) => s.classList.toggle('active', i === index));
+            progressSteps.forEach((p, i) => {
+                p.classList.toggle('active', i === index);
+                p.classList.toggle('completed', i < index);
+            });
+
+            btnPrev.disabled = index === 0;
+            btnNext.style.display = index === totalSteps - 1 ? 'none' : 'inline-flex';
+            btnSubmit.style.display = index === totalSteps - 1 ? 'inline-flex' : 'none';
+
+            const card = form.closest('.listing-card');
+            if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+            currentStep = index;
+        }
+
+        function validateStep(index) {
+            const step = steps[index];
+            const requiredFields = step.querySelectorAll('[required]');
+            let valid = true;
+            let firstInvalid = null;
+
+            requiredFields.forEach(function (field) {
+                if (field.offsetParent === null) return;
+                if (!field.value || !field.value.trim()) {
+                    valid = false;
+                    field.classList.add('is-invalid');
+                    if (!firstInvalid) firstInvalid = field;
+                } else {
+                    field.classList.remove('is-invalid');
+                }
+            });
+
+            if (!valid && firstInvalid) {
+                firstInvalid.focus();
+                firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            return valid;
+        }
+
+        btnNext.addEventListener('click', function () {
+            if (!validateStep(currentStep)) return;
+            showStep(currentStep + 1);
+        });
+
+        btnPrev.addEventListener('click', function () {
+            showStep(currentStep - 1);
+        });
+
+        progressSteps.forEach(function (p, i) {
+            p.addEventListener('click', function () {
+                if (i <= currentStep) {
+                    showStep(i);
+                } else {
+                    for (let j = currentStep; j < i; j++) {
+                        if (!validateStep(j)) { showStep(j); return; }
+                    }
+                    showStep(i);
+                }
+            });
+        });
+
+        // ============================================
+        // LISTING TYPE
+        // ============================================
+        const freeCard = document.getElementById('free-listing-card');
+        const featuredCard = document.getElementById('featured-listing-card');
+        const freeRadio = form.querySelector('input[name="listing_type"][value="free"]');
+        const featuredRadio = form.querySelector('input[name="listing_type"][value="featured"]');
+
+        function setCardSelection() {
+            if (freeRadio && freeRadio.checked) {
+                freeCard.classList.add('selected');
+                featuredCard.classList.remove('selected');
+            } else if (featuredRadio && featuredRadio.checked) {
+                featuredCard.classList.add('selected');
+                freeCard.classList.remove('selected');
+            }
+        }
+        if (freeCard) freeCard.addEventListener('click', function () {
+            if (freeRadio) { freeRadio.checked = true; setCardSelection(); }
+        });
+        if (featuredCard) featuredCard.addEventListener('click', function () {
+            if (featuredRadio) { featuredRadio.checked = true; setCardSelection(); }
+        });
+        setCardSelection();
+
+        // ============================================
+        // PHOTO PREVIEWS
+        // ============================================
+        document.querySelectorAll('[data-photo-tile]').forEach(function (tile) {
+            const input = tile.querySelector('input[type="file"]');
+            const preview = tile.querySelector('.photo-preview');
+            const previewImg = preview ? preview.querySelector('img') : null;
+            const previewLabel = preview ? preview.querySelector('.photo-preview-label') : null;
+            const removeBtn = preview ? preview.querySelector('.photo-preview-remove') : null;
+
+            if (!input || !previewImg) return;
+
+            input.addEventListener('change', function () {
+                const file = this.files && this.files[0];
+                if (!file) { clearPreview(); return; }
+                if (!file.type.startsWith('image/')) { clearPreview(); return; }
+
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    previewImg.src = e.target.result;
+                    if (previewLabel) {
+                        const name = file.name.length > 22
+                            ? file.name.substring(0, 19) + '...'
+                            : file.name;
+                        previewLabel.textContent = name;
+                    }
+                    tile.classList.add('has-file');
+                };
+                reader.readAsDataURL(file);
+            });
+
+            if (removeBtn) {
+                removeBtn.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    input.value = '';
+                    clearPreview();
+                });
+            }
+
+            function clearPreview() {
+                previewImg.src = '';
+                if (previewLabel) previewLabel.textContent = '';
+                tile.classList.remove('has-file');
+            }
+        });
+
+        // ============================================
+        // FORM SUBMIT
+        // ============================================
+        form.addEventListener('submit', function (e) {
+            for (let i = 0; i < totalSteps; i++) {
+                if (!validateStep(i)) {
+                    e.preventDefault();
+                    showStep(i);
+                    alert('Please fill in all required fields on this step.');
+                    return;
+                }
+            }
+            btnSubmit.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Submitting...';
+            btnSubmit.disabled = true;
+            setTimeout(function () {
+                btnSubmit.innerHTML = '<i class="fa fa-paper-plane"></i> Submit safari';
+                btnSubmit.disabled = false;
+            }, 6000);
+        });
+
+        // Inline validation
+        form.querySelectorAll('input, select, textarea').forEach(function (input) {
+            input.addEventListener('blur', function () {
+                if (!this.hasAttribute('required')) return;
+                if (!this.value || !this.value.trim()) {
+                    this.classList.add('is-invalid');
+                    this.classList.remove('is-valid');
+                } else {
+                    this.classList.remove('is-invalid');
+                    this.classList.add('is-valid');
+                }
+            });
+        });
+
+        showStep(0);
+    });
+})();
+</script>
+
+{% endblock %}

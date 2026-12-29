@@ -1,0 +1,1293 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_head %}
+ <meta name="description" content="{{ meta_description|default:'Frequently asked questions about booking safaris, flights, car hire, transfers and SGR tickets on welcometokenya — your Kenyan travel partner. Answers for travellers and travel operators in Kenya. Support: +254 798 246 467.' }}">
+ <title>{{ title|default:'FAQ — welcometokenya - Your Kenyan Travel Partner' }}</title>
+{% endblock %}
+
+{% block content %}
+<style>
+  :root {
+    --faq-red: #D32F2F;
+    --faq-red-dark: #B71C1C;
+    --faq-navy: #0F1B2D;
+    --faq-slate: #475569;
+    --faq-bg: #F8FAFC;
+    --faq-card: #FFFFFF;
+    --faq-gold: #D4A017;
+    --faq-border: #E2E8F0;
+    --faq-green: #059669;
+    --radius-lg: 24px;
+    --radius-md: 16px;
+  }
+
+  .faq-page {
+    background: var(--faq-bg);
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* ============================================
+     HERO
+     ============================================ */
+  .faq-hero {
+    background: linear-gradient(135deg, #0F1B2D 0%, #1A2E48 50%, #D32F2F 140%);
+    padding: 96px 24px 100px;
+    text-align: center;
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .faq-hero::before {
+    content: "";
+    position: absolute;
+    width: 500px; height: 500px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(253, 230, 138, 0.12) 0%, transparent 70%);
+    top: -200px; right: -100px;
+    pointer-events: none;
+  }
+
+  .faq-hero-inner {
+    position: relative;
+    z-index: 1;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .faq-hero h1 {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin: 0 0 16px;
+    line-height: 1.1;
+    word-wrap: break-word;
+  }
+
+  .faq-hero p {
+    font-size: 1.05rem;
+    line-height: 1.65;
+    opacity: 0.88;
+    max-width: 600px;
+    margin: 0 auto 28px;
+  }
+
+  /* Support pill */
+  .faq-support-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 24px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 100px;
+    backdrop-filter: blur(12px);
+    text-decoration: none;
+    color: #fff;
+    transition: all 0.25s ease;
+    max-width: 100%;
+  }
+
+  .faq-support-pill:hover {
+    background: rgba(255, 255, 255, 0.18);
+    border-color: rgba(253, 230, 138, 0.5);
+    color: #fff;
+    transform: translateY(-2px);
+  }
+  .faq-support-pill:active {
+    transform: translateY(0) scale(0.99);
+  }
+
+  .faq-support-pill .support-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: #25D366;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  .faq-support-pill .support-text {
+    text-align: left;
+  }
+
+  .faq-support-pill .support-label {
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+    opacity: 0.75;
+    margin-bottom: 2px;
+  }
+
+  .faq-support-pill .support-number {
+    font-size: 14px;
+    font-weight: 700;
+    color: #FDE68A;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  /* ============================================
+     CONTAINER
+     ============================================ */
+  .faq-container {
+    max-width: 900px;
+    margin: -40px auto 96px;
+    padding: 0 24px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ============================================
+     FOUNDER PROFILE — lives INSIDE a tab
+     ============================================ */
+  .founder-profile {
+    background: #fff;
+    border-radius: var(--radius-lg);
+    padding: 40px 36px;
+    border: 1px solid var(--faq-border);
+    box-shadow: 0 20px 48px -16px rgba(15, 27, 45, 0.12);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .founder-profile::before {
+    content: "";
+    position: absolute;
+    width: 240px; height: 240px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(212, 160, 23, 0.08) 0%, transparent 70%);
+    top: -100px; right: -80px;
+    pointer-events: none;
+  }
+
+  .founder-top {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    position: relative;
+    z-index: 1;
+    margin-bottom: 24px;
+  }
+
+  .founder-avatar {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: linear-gradient(135deg, #FDE68A 0%, #D4A017 50%, #8B5E2B 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 2.1rem;
+    font-weight: 800;
+    color: var(--faq-navy);
+    box-shadow: 0 8px 24px -8px rgba(212, 160, 23, 0.5);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .founder-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    position: absolute;
+    inset: 0;
+  }
+
+  .founder-heading {
+    min-width: 0;
+  }
+
+  .founder-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--faq-gold);
+    margin-bottom: 8px;
+  }
+
+  .founder-name {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--faq-navy);
+    letter-spacing: -0.02em;
+    margin: 0 0 6px;
+    line-height: 1.2;
+  }
+
+  .founder-role {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--faq-red);
+    margin: 0;
+  }
+
+  .founder-bio {
+    position: relative;
+    z-index: 1;
+    font-size: 15px;
+    line-height: 1.75;
+    color: var(--faq-slate);
+    margin: 0 0 16px;
+  }
+  .founder-bio:last-of-type { margin-bottom: 0; }
+  .founder-bio strong { color: var(--faq-navy); }
+
+  .founder-highlights {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 28px 0 0;
+    padding-top: 28px;
+    border-top: 1px dashed var(--faq-border);
+    position: relative;
+    z-index: 1;
+  }
+
+  .founder-highlight {
+    text-align: center;
+    padding: 16px 12px;
+    background: #F8FAFC;
+    border-radius: 14px;
+    border: 1px solid var(--faq-border);
+  }
+
+  .founder-highlight-value {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--faq-navy);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin-bottom: 4px;
+  }
+
+  .founder-highlight-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--faq-slate);
+    letter-spacing: 0.02em;
+  }
+
+  /* ============================================
+     TABS
+     ============================================ */
+  .faq-tabs {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 40px;
+    flex-wrap: wrap;
+  }
+
+  .faq-tab {
+    padding: 12px 24px;
+    border-radius: 100px;
+    background: #fff;
+    border: 1.5px solid var(--faq-border);
+    color: var(--faq-slate);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+  }
+
+  .faq-tab:hover {
+    border-color: var(--faq-red);
+    color: var(--faq-red);
+  }
+
+  .faq-tab.active {
+    background: var(--faq-navy);
+    border-color: var(--faq-navy);
+    color: #fff;
+  }
+
+  /* ============================================
+     FAQ ITEMS
+     ============================================ */
+  .faq-section { display: none; }
+  .faq-section.active { display: block; }
+
+  .faq-item {
+    background: #fff;
+    border: 1px solid var(--faq-border);
+    border-radius: var(--radius-md);
+    margin-bottom: 12px;
+    overflow: hidden;
+    transition: all 0.25s ease;
+  }
+
+  .faq-item.open {
+    border-color: rgba(211, 47, 47, 0.3);
+    box-shadow: 0 12px 32px -12px rgba(15, 27, 45, 0.18);
+  }
+
+  .faq-q {
+    width: 100%;
+    background: none;
+    border: none;
+    padding: 22px 26px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    text-align: left;
+    cursor: pointer;
+    font-size: 15.5px;
+    font-weight: 600;
+    color: var(--faq-navy);
+    font-family: inherit;
+    line-height: 1.4;
+    min-height: 60px;
+  }
+
+  .faq-q i {
+    color: var(--faq-red);
+    font-size: 14px;
+    transition: transform 0.25s ease;
+    flex-shrink: 0;
+  }
+
+  .faq-item.open .faq-q i {
+    transform: rotate(45deg);
+  }
+
+  .faq-a {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease, padding 0.4s ease;
+    padding: 0 26px;
+    font-size: 14.5px;
+    line-height: 1.75;
+    color: var(--faq-slate);
+  }
+
+  .faq-item.open .faq-a {
+    max-height: 800px;
+    padding: 0 26px 24px;
+  }
+
+  .faq-a p { margin: 0 0 14px; }
+  .faq-a p:last-child { margin-bottom: 0; }
+  .faq-a ul { margin: 0 0 14px 20px; padding: 0; }
+  .faq-a li { margin-bottom: 8px; }
+  .faq-a strong { color: var(--faq-navy); }
+
+  .faq-a a {
+    color: var(--faq-red);
+    text-decoration: none;
+    font-weight: 600;
+    word-break: break-word;
+  }
+  .faq-a a:hover { text-decoration: underline; }
+
+  /* ============================================
+     SUPPORT BAND
+     ============================================ */
+  .faq-support-band {
+    background: linear-gradient(135deg, #0F1B2D 0%, #1A2E48 100%);
+    border-radius: var(--radius-lg);
+    padding: 48px 36px;
+    margin-top: 48px;
+    text-align: center;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .faq-support-band::before {
+    content: "";
+    position: absolute;
+    width: 260px; height: 260px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(212, 160, 23, 0.15) 0%, transparent 70%);
+    top: -100px; left: -60px;
+    pointer-events: none;
+  }
+
+  .faq-support-band::after {
+    content: "";
+    position: absolute;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(211, 47, 47, 0.15) 0%, transparent 70%);
+    bottom: -80px; right: -40px;
+    pointer-events: none;
+  }
+
+  .faq-support-band h3 {
+    position: relative;
+    font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+    font-weight: 800;
+    color: #fff;
+    margin: 0 0 12px;
+    letter-spacing: -0.02em;
+    word-wrap: break-word;
+  }
+
+  .faq-support-band p {
+    position: relative;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.85);
+    max-width: 540px;
+    margin: 0 auto 28px;
+  }
+
+  .faq-support-number-box {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 32px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1.5px solid rgba(253, 230, 138, 0.35);
+    border-radius: 100px;
+    backdrop-filter: blur(12px);
+    margin-bottom: 28px;
+    text-decoration: none;
+    transition: all 0.25s ease;
+    max-width: 100%;
+  }
+
+  .faq-support-number-box:hover {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(253, 230, 138, 0.6);
+    transform: translateY(-2px);
+  }
+  .faq-support-number-box:active {
+    transform: translateY(0) scale(0.99);
+  }
+
+  .faq-support-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: #25D366;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 22px;
+    flex-shrink: 0;
+    box-shadow: 0 8px 20px -6px rgba(37, 211, 102, 0.5);
+  }
+
+  .faq-support-number-text {
+    text-align: left;
+    color: #fff;
+    min-width: 0;
+  }
+
+  .faq-support-number-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 700;
+    color: #FDE68A;
+    margin-bottom: 4px;
+  }
+
+  .faq-support-number-value {
+    font-size: clamp(1.25rem, 2.5vw, 1.6rem);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  .faq-support-number-hours {
+    font-size: 11.5px;
+    color: rgba(255, 255, 255, 0.65);
+    font-weight: 500;
+    margin-top: 4px;
+  }
+
+  .faq-support-actions {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+  }
+
+  .faq-support-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 15px 26px;
+    border-radius: 100px;
+    font-weight: 700;
+    font-size: 14px;
+    text-decoration: none;
+    transition: all 0.25s ease;
+    min-height: 48px;
+    font-family: inherit;
+    border: none;
+    cursor: pointer;
+  }
+
+  .faq-support-btn.wa {
+    background: #25D366;
+    color: #fff;
+  }
+  .faq-support-btn.wa:hover {
+    background: #1da851;
+    transform: translateY(-2px);
+    color: #fff;
+  }
+  .faq-support-btn.wa:active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  .faq-support-btn.call {
+    background: #fff;
+    color: var(--faq-navy);
+  }
+  .faq-support-btn.call:hover {
+    background: #FEF2F2;
+    color: var(--faq-red);
+    transform: translateY(-2px);
+  }
+  .faq-support-btn.call:active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  .faq-support-btn.email {
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+  }
+  .faq-support-btn.email:hover {
+    background: rgba(255, 255, 255, 0.25);
+    transform: translateY(-2px);
+    color: #fff;
+  }
+  .faq-support-btn.email:active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  .faq-support-btn.browse {
+    background: var(--faq-red);
+    color: #fff;
+  }
+  .faq-support-btn.browse:hover {
+    background: var(--faq-red-dark);
+    transform: translateY(-2px);
+    color: #fff;
+  }
+  .faq-support-btn.browse:active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  /* ============================================
+     REDUCED MOTION
+     ============================================ */
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+    *:hover { transform: none !important; }
+  }
+
+  /* ============================================
+     RESPONSIVE — TABLET (1024px)
+     ============================================ */
+  @media (max-width: 1024px) {
+    .faq-hero { padding: 80px 20px 88px; }
+    .faq-container { max-width: 100%; padding: 0 20px; }
+    .faq-support-band { padding: 44px 28px; }
+    .founder-profile { padding: 36px 28px; }
+  }
+
+  /* ============================================
+     RESPONSIVE — MOBILE (768px)
+     ============================================ */
+  @media (max-width: 768px) {
+    .faq-hero { padding: 72px 20px 80px; }
+    .faq-hero p { font-size: 1rem; margin-bottom: 24px; }
+    .faq-container { padding: 0 16px; margin-bottom: 80px; }
+
+    /* Founder stacks vertically */
+    .founder-profile { padding: 28px 22px; }
+    .founder-top {
+      flex-direction: column;
+      text-align: center;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    .founder-label { justify-content: center; }
+    .founder-name { font-size: 1.4rem; }
+    .founder-highlights { grid-template-columns: 1fr; gap: 10px; }
+    .founder-highlight { padding: 14px 12px; }
+
+    /* Tabs scroll horizontally if needed */
+    .faq-tabs {
+      gap: 6px;
+      margin-bottom: 32px;
+      justify-content: flex-start;
+      overflow-x: auto;
+      flex-wrap: nowrap;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 4px;
+    }
+    .faq-tabs::-webkit-scrollbar { display: none; }
+    .faq-tab {
+      flex-shrink: 0;
+      padding: 11px 18px;
+      font-size: 13px;
+    }
+
+    /* Support band compact */
+    .faq-support-band { padding: 40px 24px; margin-top: 40px; }
+    .faq-support-number-box {
+      flex-direction: column;
+      padding: 20px 24px;
+      gap: 12px;
+      text-align: center;
+      border-radius: 20px;
+    }
+    .faq-support-number-text { text-align: center; }
+    .faq-support-actions { flex-direction: column; width: 100%; }
+    .faq-support-btn { width: 100%; justify-content: center; }
+  }
+
+  /* ============================================
+     RESPONSIVE — SMALL MOBILE (640px)
+     ============================================ */
+  @media (max-width: 640px) {
+    .faq-hero {
+      padding: 56px 16px 72px;
+      border-radius: 0 0 20px 20px;
+    }
+    .faq-hero h1 { font-size: clamp(1.75rem, 7vw, 2.2rem); }
+    .faq-hero p { font-size: 0.95rem; line-height: 1.6; margin-bottom: 22px; }
+
+    .faq-support-pill { padding: 10px 18px; gap: 10px; }
+    .faq-support-pill .support-icon { width: 32px; height: 32px; font-size: 14px; border-radius: 9px; }
+    .faq-support-pill .support-label { font-size: 9.5px; }
+    .faq-support-pill .support-number { font-size: 13px; }
+
+    .faq-container { padding: 0 14px; margin-bottom: 64px; }
+
+    .founder-profile { padding: 24px 20px; }
+    .founder-avatar { width: 80px; height: 80px; font-size: 1.8rem; }
+    .founder-name { font-size: 1.25rem; }
+    .founder-role { font-size: 12.5px; }
+    .founder-bio { font-size: 14px; line-height: 1.7; }
+    .founder-highlight-value { font-size: 1.2rem; }
+    .founder-highlight-label { font-size: 11px; }
+
+    .faq-tab { padding: 10px 14px; font-size: 12.5px; min-height: 42px; }
+    .faq-tab i { font-size: 12px; }
+
+    .faq-q { padding: 18px 20px; font-size: 14.5px; min-height: 56px; gap: 12px; }
+    .faq-q i { font-size: 13px; }
+    .faq-a { padding: 0 20px; font-size: 14px; line-height: 1.7; }
+    .faq-item.open .faq-a { padding: 0 20px 20px; }
+    .faq-a ul { margin-left: 18px; }
+
+    .faq-support-band { padding: 32px 20px; margin-top: 36px; border-radius: 20px; }
+    .faq-support-band h3 { font-size: 1.3rem; }
+    .faq-support-band p { font-size: 0.95rem; margin-bottom: 22px; }
+    .faq-support-icon { width: 46px; height: 46px; font-size: 20px; border-radius: 12px; }
+    .faq-support-number-box { padding: 16px 20px; margin-bottom: 22px; }
+    .faq-support-number-value { font-size: 1.2rem; }
+    .faq-support-number-hours { font-size: 11px; }
+    .faq-support-btn { padding: 13px 20px; font-size: 13.5px; min-height: 46px; }
+  }
+
+  /* ============================================
+     RESPONSIVE — SMALL PHONES (480px)
+     ============================================ */
+  @media (max-width: 480px) {
+    .faq-hero { padding: 48px 14px 64px; }
+    .faq-hero h1 { font-size: clamp(1.6rem, 8vw, 2rem); }
+    .faq-hero p { font-size: 0.92rem; }
+
+    .faq-support-pill { padding: 9px 16px; gap: 8px; }
+    .faq-support-pill .support-icon { width: 30px; height: 30px; font-size: 13px; }
+    .faq-support-pill .support-label { font-size: 9px; }
+    .faq-support-pill .support-number { font-size: 12.5px; }
+
+    .faq-container { padding: 0 12px; }
+
+    .founder-profile { padding: 22px 18px; }
+    .founder-avatar { width: 70px; height: 70px; font-size: 1.6rem; }
+    .founder-name { font-size: 1.15rem; }
+    .founder-bio { font-size: 13.5px; }
+
+    .faq-q { padding: 16px 18px; font-size: 14px; min-height: 54px; }
+    .faq-a { padding: 0 18px; font-size: 13.5px; }
+    .faq-item.open .faq-a { padding: 0 18px 18px; }
+
+    .faq-support-band { padding: 28px 18px; }
+    .faq-support-band h3 { font-size: 1.2rem; }
+    .faq-support-band p { font-size: 0.9rem; }
+    .faq-support-number-box { padding: 14px 18px; border-radius: 18px; }
+    .faq-support-number-value { font-size: 1.1rem; }
+    .faq-support-btn { padding: 12px 18px; font-size: 13px; }
+  }
+
+  /* ============================================
+     RESPONSIVE — VERY SMALL PHONES (360px)
+     ============================================ */
+  @media (max-width: 360px) {
+    .faq-hero { padding: 40px 12px 56px; }
+    .faq-hero h1 { font-size: 1.5rem; }
+
+    .faq-support-pill { padding: 8px 14px; }
+    .faq-support-pill .support-label { font-size: 8.5px; }
+    .faq-support-pill .support-number { font-size: 12px; }
+
+    .faq-tab { padding: 9px 12px; font-size: 12px; }
+
+    .faq-q { padding: 14px 16px; font-size: 13.5px; }
+    .faq-a { padding: 0 16px; font-size: 13px; }
+    .faq-item.open .faq-a { padding: 0 16px 16px; }
+
+    .faq-support-number-value { font-size: 1rem; }
+  }
+
+  /* ============================================
+     LANDSCAPE PHONE
+     ============================================ */
+  @media (max-width: 896px) and (orientation: landscape) {
+    .faq-hero { padding: 40px 20px 48px; }
+    .faq-container { margin-top: -20px; }
+    .founder-top { flex-direction: row; text-align: left; }
+    .founder-label { justify-content: flex-start; }
+  }
+
+  /* ============================================
+     TOUCH DEVICES — disable hover transforms
+     ============================================ */
+  @media (hover: none) {
+    .faq-support-pill:hover,
+    .faq-support-number-box:hover,
+    .faq-support-btn:hover,
+    .faq-support-btn.wa:hover,
+    .faq-support-btn.call:hover,
+    .faq-support-btn.email:hover,
+    .faq-support-btn.browse:hover {
+      transform: none;
+    }
+  }
+</style>
+
+<div class="faq-page">
+
+  <!-- ============================================
+       HERO
+       ============================================ -->
+  <section class="faq-hero">
+    <div class="faq-hero-inner">
+      <h1>Frequently Asked Questions</h1>
+      <p>Everything you need to know about booking safaris, flights, car hire, transfers and SGR tickets across Kenya on welcometokenya — your Kenyan travel partner.</p>
+
+      <a href="tel:+254798246467" class="faq-support-pill">
+        <span class="support-icon"><i class="fa fa-phone"></i></span>
+        <span class="support-text">
+          <span class="support-label">24/7 Support</span>
+          <span class="support-number">+254 798 246 467</span>
+        </span>
+      </a>
+    </div>
+  </section>
+
+  <div class="faq-container">
+
+    <!-- ============================================
+         TABS
+         ============================================ -->
+    <div class="faq-tabs">
+      <button class="faq-tab active" data-tab="travellers" onclick="faqSwitchTab('travellers')">
+        <i class="fa fa-user"></i> For Travellers
+      </button>
+      <button class="faq-tab" data-tab="operators" onclick="faqSwitchTab('operators')">
+        <i class="fa fa-briefcase"></i> For Operators
+      </button>
+      <button class="faq-tab" data-tab="booking" onclick="faqSwitchTab('booking')">
+        <i class="fa fa-calendar-check"></i> Bookings &amp; Payments
+      </button>
+      <button class="faq-tab" data-tab="founder" onclick="faqSwitchTab('founder')">
+        <i class="fa fa-star"></i> Meet the Founder
+      </button>
+    </div>
+
+    <!-- ============================================
+         TRAVELLERS
+         ============================================ -->
+    <div class="faq-section active" id="faq-travellers">
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="faqToggle(this)">
+          What is welcometokenya and how does it work?
+          <i class="fa fa-plus"></i>
+        </button>
+        <div class="faq-a">
+          <p><strong>welcometokenya</strong> is a Kenyan travel agency — your single partner for safaris, flights, car hire, airport and SGR transfers, and SGR train tickets. We vet every operator we work with, so you're not gambling on a random listing.</p>
+          <p>You browse, pick your dates and destination, and book directly with us. We handle the communication with the operator, the payment, and the travel documents. Think of us as your local fixer for travel in Kenya.</p>
+          <p>Questions? Call or WhatsApp us on <a href="tel:+254798246467"><strong>+254 798 246 467</strong></a>.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="faqToggle(this)">
+          What services can I book on welcometokenya?
+          <i class="fa fa-plus"></i>
+        </button>
+        <div class="faq-a">
+          <p>We cover the full Kenya travel stack:</p>
+          <ul>
+            <li><strong>Safaris</strong> — day trips, multi-day packages and custom itineraries to Maasai Mara, Amboseli, Tsavo, Samburu and more</li>
+            <li><strong>Flights</strong> — domestic and regional fares (Nairobi, Mombasa, Kisumu, Eldoret, Diani and beyond)</li>
+            <li><strong>Car Hire</strong> — self-drive and chauffeur-driven rentals, from saloons to 4x4s</li>
+            <li><strong>Transfers</strong> — airport pickups, SGR station transfers and city-to-city rides</li>
+            <li><strong>SGR Tickets</strong> — Nairobi–Mombasa train bookings across classes</li>
+            <li><strong>Destinations</strong> — curated guides and experiences across Kenya</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="faqToggle(this)">
+          Are the safari operators and travel providers verified?
+          <i class="fa fa-plus"></i>
+        </button>
+        <div class="faq-a">
+          <p>Yes. Every operator on welcometokenya is vetted before they appear on the platform. We check:</p>
+          <ul>
+            <li>That the business is registered and legally allowed to operate (we ask for Tourism Regulatory Authority registration where applicable)</li>
+            <li>Licensing for vehicles, drivers and tour guides</li>
+            <li>Insurance cover for passengers and vehicles</li>
+            <li>A track record — we talk to past travellers before onboarding anyone</li>
+            <li>That what they advertise matches what they actually deliver</li>
+          </ul>
+          <p>If an operator doesn't meet our standards, they don't get listed. Simple as that.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="faqToggle(this)">
+          How do I book a safari, flight, car hire or transfer?
+          <i class="fa fa-plus"></i>
+        </button>
+        <div class="faq-a">
+          <p>Three ways:</p>
+          <ul>
+            <li><strong>On the website</strong> — find your safari, flight, car or transfer, select your dates, and complete the booking form.</li>
+            <li><strong>WhatsApp</strong> — send us a message on <a href="https://wa.me/254798246467" target="_blank" rel="noopener">+254 798 246 467</a> with what you need and your dates.</li>
+            <li><strong>Call</strong> — same as WhatsApp, but with a human voice.</li>
+          </ul>
+          <p>Once payment is confirmed, you'll receive a booking confirmation with your itinerary, operator contact, pick-up or departure details, and any travel documents you need.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="faqToggle(this)">
+          Can I customise a safari or build a multi-service trip?
+          <i class="fa fa-plus"></i>
+        </button>
+        <div class="faq-a">
+          <p>Absolutely. Most of our travellers don't book a single service — they book a trip. For example: airport transfer → Nairobi hotel → 3-day Maasai Mara safari → SGR back to Mombasa → car hire for the coast.</p>
+          <p>Tell us your dates, budget and what you want to see. We'll put together a single itinerary with one price and one point of contact. No juggling five operators.</p>
+          <p>Call us on <a href="tel:+254798246467"><strong>+254 798 246 467</strong></a> to start planning.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="faqToggle(this)">
+          Do you handle airport pickups and SGR station transfers?
+          <i class="fa fa-plus"></i>
+        </button>
+        <div class="faq-a">
+          <p>Yes. We arrange airport pickups at JKIA, Wilson, Moi International (Mombasa), and other airstrips, plus SGR station transfers at Nairobi Terminus and Mombasa Terminus.</p>
+          <p>Your driver will be waiting with a name board, and you'll have their contact details before you land or arrive. Fixed price, no surge, no haggling at the kerb.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="faqToggle(this)">
+          What's included in a safari package?
+          <i class="fa fa-plus"></i>
+        </button>
+        <div class="faq-a">
+          <p>It varies by package, but most safaris include:</p>
+          <ul>
+            <li>Park or reserve entry fees</li>
+            <li>Game drives in a 4x4 safari vehicle with a licensed guide</li>
+            <li>Accommodation (lodges, tented camps or budget camps — depends on the package)</li>
+            <li>Meals as stated on the itinerary</li>
+            <li>Bottled water during game drives</li>
+          </ul>
+          <p>Each package page clearly lists what's included and what's excluded (flights, visas, tips, personal items). If anything is unclear, ask us before you book.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="faqToggle(this)">
+          Can I hire a car with or without a driver?
+          <i class="fa fa-plus"></i>
+        </button>
+        <div class="faq-a">
+          <p>Both. We offer:</p>
+          <ul>
+            <li><strong>Self-drive</strong> — you drive. You'll need a valid licence (Kenyan or international) and a credit card for the deposit.</li>
+            <li><strong>Chauffeur-driven</strong> — a professional driver handles the road while you enjoy the trip. Recommended for safari and long-distance travel.</li>
+          </ul>
+          <p>All vehicles are insured, regularly serviced, and come with 24/7 roadside support. Pick-up and drop-off can be arranged at the airport, your hotel, or our partner depots.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="faqToggle(this)">
+          Is welcometokenya safe to book through?
+          <i class="fa fa-plus"></i>
+        </button>
+        <div class="faq-a">
+          <p>Yes. Here's what we do to protect you:</p>
+          <ul>
+            <li><strong>Verified operators only</strong> — licensed, insured, and checked against past traveller feedback.</li>
+            <li><strong>Secure payment channels</strong> — we use traceable methods, not "send money to this random number."</li>
+            <li><strong>Human support</strong> — if something goes wrong on the road, you talk to a real person, not a chatbot.</li>
+            <li><strong>Direct escalation</strong> — because we're small and local, issues get resolved fast.</li>
+          </ul>
+          <p>Reach us any time on <a href="tel:+254798246467"><strong>+254 798 246 467</strong></a> — day or night.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ============================================
+         OPERATORS
+         ============================================ -->
+    <div class="faq-section" id="faq-operators">
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="faqToggle(this)">
+          How do I list my safari, car hire, transfer or flight service on welcometokenya?
+          <i class="fa fa-plus"></i>
+        </button>
+        <div class="faq-a">
+          <p>Click "Advertise" or "Start Hosting" in the menu, fill in the form, and upload your details. We'll review your listing within 24–48 hours.</p>
+          <p>We look at: licensing, insurance, vehicle or tour quality, and whether what you're offering matches what travellers actually need. If it's a fit, we'll publish it. If not, we'll tell you why — no ghosting.</p>
+          <p>Need help? Call us on <a href="tel:+254798246467"><strong>+254 798 246 467</strong></a> and we'll walk you through it.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="faqToggle(this)">
+          Is listing free?
+          <i class="fa fa-plus"></i>
+        </button>
+        <div class="faq-a">
+          <p>Yes. Basic listings are free. We also offer a <strong>Featured</strong> option for KES 1,000 — it pushes your listing to the top of search results and gives it more visibility for a set period.</p>
+          <p>We don't take a commission on your bookings. You keep what you earn.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="faqToggle(this)">
+          What licences and documents do I need to operate?
+          <i class="fa fa-plus"></i>
+        </button>
+        <div class="faq-a">
+          <p>At minimum, you should have:</p>
+          <ul>
+            <li><strong>Tourism Regulatory Authority (TRA) registration</strong> — for regulated categories such as tour operators, safari camps and transport services</li>
+            <li><strong>KRA PIN</strong> — for tax purposes</li>
+            <li><strong>Vehicle insurance and passenger liability cover</strong> — for car hire and transfer services</li>
+            <li><strong>Valid driving licences and tour guide certification</strong> — for drivers and guides</li>
+            <li><strong>Business permit</strong> — from your county government</li>
+          </ul>
+          <p>We can point you in the right direction, but the responsibility is yours. We won't list operators we know are operating illegally.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="faqToggle(this)">
+          How do I get paid?
+          <i class="fa fa-plus"></i>
+        </button>
+        <div class="faq-a">
+          <p>We collect payment from the traveller and disburse to you via M-Pesa or bank transfer, minus any agreed fees. Payout timing is discussed when you list — typically within 24 hours of service delivery or guest check-in.</p>
+          <p>You'll get a clear statement of what was booked, what was collected, and what you're owed. No mystery deductions.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="faqToggle(this)">
+          What photos and details do I need for my listing?
+          <i class="fa fa-plus"></i>
+        </button>
+        <div class="faq-a">
+          <p>For safari and tour listings: clear photos of the vehicle, the accommodation, and the destinations you visit, plus a day-by-day itinerary.</p>
+          <p>For car hire: photos of the vehicle from multiple angles (exterior and interior), the make, model, year, transmission and fuel type.</p>
+          <p>For transfers: the vehicle type, capacity, and the routes you cover.</p>
+          <p>Phone photos are fine if the lighting is good. We can arrange professional photography for featured listings if needed.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="faqToggle(this)">
+          Can I block dates or pause my listing?
+          <i class="fa fa-plus"></i>
+        </button>
+        <div class="faq-a">
+          <p>Yes. You control your availability. Just tell us which dates to block — via WhatsApp on <a href="https://wa.me/254798246467" target="_blank" rel="noopener">+254 798 246 467</a> or email — and we won't accept bookings for those periods.</p>
+          <p>You can also pause your listing entirely if your vehicle is in the garage or your camp is closed for the season.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="faqToggle(this)">
+          What happens if a traveller cancels or doesn't show up?
+          <i class="fa fa-plus"></i>
+        </button>
+        <div class="faq-a">
+          <p>Our cancellation policy applies to both sides. If a traveller cancels within the refund window, we handle the refund and you're free to re-book the slot. If they don't show up, we'll try to contact them and keep you informed.</p>
+          <p>For no-shows, we follow the same cancellation tiers as the traveller-facing policy. You'll always know where you stand before the booking is confirmed.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ============================================
+         BOOKINGS & PAYMENTS
+         ============================================ -->
+    <div class="faq-section" id="faq-booking">
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="faqToggle(this)">
+          How do I pay for a booking?
+          <i class="fa fa-plus"></i>
+        </button>
+        <div class="faq-a">
+          <p>We accept:</p>
+          <ul>
+            <li><strong>M-Pesa</strong> — the most common method for local travellers.</li>
+            <li><strong>Bank transfer</strong> — for larger bookings or corporate travel.</li>
+            <li><strong>Card</strong> — via our payment partner (where available).</li>
+          </ul>
+          <p>Payment details are shared after you confirm the service and dates. We never ask for payment before confirming availability.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="faqToggle(this)">
+          Do I pay a deposit or the full amount?
+          <i class="fa fa-plus"></i>
+        </button>
+        <div class="faq-a">
+          <p>For most safaris and car hire bookings, we ask for <strong>full payment upfront</strong> to secure the booking. This protects both you and the operator — no last-minute cancellations, no uncertainty.</p>
+          <p>For longer safaris, group bookings or corporate travel, we can discuss a deposit structure. Call us on <a href="tel:+254798246467"><strong>+254 798 246 467</strong></a> before booking if you need to split payment.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="faqToggle(this)">
+          What is your cancellation policy?
+          <i class="fa fa-plus"></i>
+        </button>
+        <div class="faq-a">
+          <p>Our standard policy:</p>
+          <ul>
+            <li><strong>7+ days before departure or check-in</strong> — full refund, minus any transaction fees.</li>
+            <li><strong>3–7 days before departure or check-in</strong> — 50% refund.</li>
+            <li><strong>Less than 72 hours before departure or check-in</strong> — no refund.</li>
+          </ul>
+          <p>Some safaris, flights and car hire operators have stricter or more flexible policies — this is stated on the listing. If you need to cancel, contact us as early as possible and we'll do what we can.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="faqToggle(this)">
+          Can I get a refund if the service doesn't match what was advertised?
+          <i class="fa fa-plus"></i>
+        </button>
+        <div class="faq-a">
+          <p>Yes. If the safari vehicle, car, transfer or flight is materially different from what was advertised, contact us immediately on <a href="tel:+254798246467"><strong>+254 798 246 467</strong></a>. We'll either:</p>
+          <ul>
+            <li>Arrange a comparable or better replacement at no extra cost, or</li>
+            <li>Issue a full refund for the affected portion of the trip.</li>
+          </ul>
+          <p>We take listing accuracy seriously. Operators who repeatedly misrepresent their services are removed.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="faqToggle(this)">
+          Can I change or extend my booking after confirming?
+          <i class="fa fa-plus"></i>
+        </button>
+        <div class="faq-a">
+          <p>Usually, yes — if the vehicle, camp or seat is still available. Message us on <a href="https://wa.me/254798246467" target="_blank" rel="noopener">WhatsApp</a> as early as possible and we'll check availability and confirm any price difference.</p>
+          <p>Changes are subject to the operator's terms and the same nightly or per-day rate unless a different rate was agreed.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="faqToggle(this)">
+          Are park fees, fuel and driver allowances included?
+          <i class="fa fa-plus"></i>
+        </button>
+        <div class="faq-a">
+          <p>For safaris: park or reserve entry fees are usually included and clearly listed on the package. Fuel and driver allowance are included in the quoted price unless stated otherwise.</p>
+          <p>For car hire: fuel is typically the traveller's responsibility unless you book a chauffeur-driven package. Driver allowance is included in chauffeur-driven rates.</p>
+          <p>For transfers: the price you see is the price you pay — fuel, tolls and driver are included.</p>
+          <p>If anything is unclear on a listing, ask us before you book.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ============================================
+         MEET THE FOUNDER
+         ============================================ -->
+    <div class="faq-section" id="faq-founder">
+
+      <div class="founder-profile">
+        <div class="founder-top">
+          <div class="founder-avatar">
+            <span>BC</span>
+            <img src="{% static 'images/chris/chris-portrait.jpg' %}"
+                 alt="Brian Chris — Co-Founder of welcometokenya"
+                 onerror="this.style.display='none'">
+          </div>
+          <div class="founder-heading">
+            <div class="founder-label">
+              <i class="fa fa-star"></i> Meet the Founder
+            </div>
+            <h3 class="founder-name">Brian Chris</h3>
+            <p class="founder-role">Co-Founder &amp; C.E.O — welcometokenya</p>
+          </div>
+        </div>
+
+        <p class="founder-bio">
+          <strong>Brian Chris</strong> is the co-founder &amp; C.E.O of welcometokenya — your Kenyan travel partner for safaris, flights, car hire, transfers and SGR tickets. His vision: making travel, business, and exploration in Kenya feel seamless, with real operators and real experiences you can trust.
+        </p>
+
+        <p class="founder-bio">
+          The platform's obsession with verification, transparency, and human support is a priority for the co-founder. Every listing, every policy, and every support call is designed around one question: <em>"Would I book this myself?"</em>
+        </p>
+
+        <p class="founder-bio">
+          When he's not reviewing operators or improving the booking experience, he's on the road — usually somewhere between Nairobi and the coast, checking out the next great safari or stay.
+        </p>
+
+        <div class="founder-highlights">
+          <div class="founder-highlight">
+            <div class="founder-highlight-value">100%</div>
+            <div class="founder-highlight-label">Verified Operators</div>
+          </div>
+          <div class="founder-highlight">
+            <div class="founder-highlight-value">24/7</div>
+            <div class="founder-highlight-label">Human Support</div>
+          </div>
+          <div class="founder-highlight">
+            <div class="founder-highlight-value">Kenya</div>
+            <div class="founder-highlight-label">Built &amp; Operated</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ============================================
+         SUPPORT BAND
+         ============================================ -->
+    <div class="faq-support-band">
+      <h3>Still have a question?</h3>
+      <p>Talk to a real person — any day, any time. Our support line is open 24/7.</p>
+
+      <a href="tel:+254798246467" class="faq-support-number-box">
+        <div class="faq-support-icon">
+          <i class="fa fa-phone"></i>
+        </div>
+        <div class="faq-support-number-text">
+          <div class="faq-support-number-label">Support Hotline</div>
+          <div class="faq-support-number-value">+254 798 246 467</div>
+          <div class="faq-support-number-hours">Available 24 hours · 7 days</div>
+        </div>
+      </a>
+
+      <div class="faq-support-actions">
+        <a href="https://wa.me/254798246467?text=Hi%20welcometokenya!%20I%20have%20a%20question."
+           target="_blank"
+           rel="noopener"
+           class="faq-support-btn wa">
+          <i class="fab fa-whatsapp"></i> WhatsApp Us
+        </a>
+        <a href="tel:+254798246467" class="faq-support-btn call">
+          <i class="fa fa-phone"></i> Call Now
+        </a>
+        <a href="mailto:bookings.welcometokenya@gmail.com" class="faq-support-btn email">
+          <i class="fa fa-envelope"></i> Email Us
+        </a>
+        <a href="{% url 'home' %}" class="faq-support-btn browse">
+          <i class="fa fa-search"></i> Explore Kenya
+        </a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  'use strict';
+
+  window.faqToggle = function (btn) {
+    var item = btn.closest('.faq-item');
+    var wasOpen = item.classList.contains('open');
+    var parent = item.parentElement;
+    parent.querySelectorAll('.faq-item.open').forEach(function (i) {
+      i.classList.remove('open');
+    });
+    if (!wasOpen) item.classList.add('open');
+  };
+
+  window.faqSwitchTab = function (tab) {
+    document.querySelectorAll('.faq-tab').forEach(function (t) {
+      t.classList.toggle('active', t.dataset.tab === tab);
+    });
+    document.querySelectorAll('.faq-section').forEach(function (s) {
+      s.classList.toggle('active', s.id === 'faq-' + tab);
+    });
+    // Scroll tab into view on mobile (horizontal scroll tabs)
+    var activeTab = document.querySelector('.faq-tab.active');
+    if (activeTab && activeTab.scrollIntoView) {
+      activeTab.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    }
+  };
+
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,899 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_head %}
+  <meta name="description" content="Manage your property listings on bnb.co.ke.">
+  <title>{{ title|default:"My Listings | bnb.co.ke" }}</title>
+{% endblock %}
+
+{% block content %}
+
+<style>
+:root {
+    --ml-red: #D32F2F;
+    --ml-red-dark: #B71C1C;
+    --ml-navy: #0F1B2D;
+    --ml-slate: #475569;
+    --ml-bg: #F8FAFC;
+    --ml-gold: #D4A017;
+    --ml-green: #059669;
+    --ml-border: #E2E8F0;
+    --radius-lg: 20px;
+    --radius-md: 14px;
+    --radius-sm: 10px;
+    --shadow-card: 0 4px 24px -8px rgba(15, 27, 45, 0.1);
+    --shadow-hover: 0 20px 48px -16px rgba(15, 27, 45, 0.2);
+}
+
+body {
+    background: var(--ml-bg);
+    font-family: -apple-system, 'Inter', 'Segoe UI', Roboto, sans-serif;
+    color: var(--ml-slate);
+    line-height: 1.55;
+    -webkit-text-size-adjust: 100%;
+}
+
+.my-listings-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 20px 80px;
+    overflow-x: hidden;
+}
+
+/* ============================================
+   FLASH MESSAGES
+   ============================================ */
+.ml-alert {
+    padding: 16px 20px; margin-bottom: 16px;
+    border-radius: var(--radius-md);
+    border-left: 4px solid;
+    display: flex; align-items: flex-start;
+    gap: 12px; font-size: 14px; line-height: 1.5;
+    background: #fff;
+    animation: slideInDown 0.4s ease-out;
+}
+@keyframes slideInDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.ml-alert.success { background: #ECFDF5; border-color: var(--ml-green); color: #065F46; }
+.ml-alert.error { background: #FEF2F2; border-color: var(--ml-red); color: #991B1B; }
+.ml-alert.warning { background: #FFFBEB; border-color: #F59E0B; color: #92400E; }
+.ml-alert.info { background: #EFF6FF; border-color: #3B82F6; color: #1E40AF; }
+.ml-alert i { flex-shrink: 0; margin-top: 2px; font-size: 16px; }
+.ml-alert .ml-close {
+    margin-left: auto; background: none; border: none;
+    color: inherit; opacity: 0.5; cursor: pointer;
+    font-size: 18px; line-height: 1; padding: 0 4px;
+}
+.ml-alert .ml-close:hover { opacity: 1; }
+
+/* ============================================
+   HEADER
+   ============================================ */
+.ml-header {
+    background: #fff;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--ml-border);
+    box-shadow: var(--shadow-card);
+    padding: 28px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+    display: flex; flex-direction: column;
+    gap: 20px;
+}
+@media (min-width: 640px) {
+    .ml-header { flex-direction: row; align-items: center; justify-content: space-between; }
+}
+.ml-header::before {
+    content: "";
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--ml-red) 0%, var(--ml-gold) 100%);
+}
+.ml-header-text h1 {
+    font-size: clamp(1.5rem, 4vw, 2rem);
+    font-weight: 800; color: var(--ml-navy);
+    letter-spacing: -0.02em; margin: 0 0 6px;
+    word-wrap: break-word;
+}
+.ml-header-text p {
+    font-size: 14px; color: var(--ml-slate); margin: 0;
+}
+
+.ml-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px; padding: 12px 24px;
+    border-radius: 100px; font-weight: 700; font-size: 14px;
+    font-family: inherit; cursor: pointer;
+    transition: all 0.25s ease; min-height: 46px;
+    text-decoration: none; border: 1.5px solid transparent;
+}
+.ml-btn.primary {
+    background: var(--ml-red); color: #fff;
+    box-shadow: 0 8px 20px -8px rgba(211, 47, 47, 0.5);
+}
+.ml-btn.primary:hover {
+    background: var(--ml-red-dark); transform: translateY(-2px);
+    box-shadow: 0 12px 28px -8px rgba(211, 47, 47, 0.65);
+}
+
+/* ============================================
+   STATS GRID
+   ============================================ */
+.ml-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px; margin-bottom: 24px;
+}
+@media (min-width: 768px) {
+    .ml-stats { grid-template-columns: repeat(4, 1fr); gap: 16px; }
+}
+
+.ml-stat-card {
+    background: #fff;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--ml-border);
+    box-shadow: var(--shadow-card);
+    padding: 20px 16px;
+    display: flex; align-items: center; gap: 14px;
+    transition: all 0.2s ease;
+}
+.ml-stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-hover);
+    border-color: #CBD5E1;
+}
+.ml-stat-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+}
+.ml-stat-icon.total { background: rgba(15, 27, 45, 0.08); color: var(--ml-navy); }
+.ml-stat-icon.active { background: rgba(5, 150, 105, 0.1); color: var(--ml-green); }
+.ml-stat-icon.featured { background: rgba(212, 160, 23, 0.12); color: #92400E; }
+.ml-stat-icon.pending { background: rgba(245, 158, 11, 0.12); color: #B45309; }
+
+.ml-stat-body { min-width: 0; }
+.ml-stat-value {
+    font-size: 1.5rem; font-weight: 800;
+    color: var(--ml-navy); line-height: 1;
+    margin: 0 0 4px;
+}
+.ml-stat-label {
+    font-size: 11.5px; font-weight: 600;
+    color: var(--ml-slate); text-transform: uppercase;
+    letter-spacing: 0.04em; margin: 0;
+}
+
+/* ============================================
+   FILTER BAR
+   ============================================ */
+.ml-filter-bar {
+    background: #fff;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--ml-border);
+    box-shadow: var(--shadow-card);
+    padding: 12px;
+    margin-bottom: 24px;
+    display: flex; flex-direction: column; gap: 12px;
+}
+@media (min-width: 768px) {
+    .ml-filter-bar { flex-direction: row; align-items: center; }
+}
+
+.ml-filter-tabs {
+    display: flex; gap: 6px;
+    overflow-x: auto; scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    flex-shrink: 0;
+}
+.ml-filter-tabs::-webkit-scrollbar { display: none; }
+
+.ml-filter-tab {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 16px; border-radius: 100px;
+    background: transparent; border: 1.5px solid transparent;
+    color: var(--ml-slate); font-weight: 600; font-size: 13px;
+    cursor: pointer; font-family: inherit;
+    white-space: nowrap; transition: all 0.2s ease;
+    flex-shrink: 0; min-height: 40px;
+}
+.ml-filter-tab:hover { background: var(--ml-bg); }
+.ml-filter-tab.active {
+    background: var(--ml-navy); color: #fff;
+    border-color: var(--ml-navy);
+}
+.ml-filter-tab i { font-size: 12px; }
+
+.ml-search-wrap {
+    position: relative; flex: 1; min-width: 0;
+}
+.ml-search-wrap i {
+    position: absolute; left: 14px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--ml-slate); font-size: 13px; opacity: 0.6;
+    pointer-events: none;
+}
+.ml-search-input {
+    width: 100%; padding: 11px 14px 11px 38px;
+    background: var(--ml-bg); border: 1.5px solid var(--ml-border);
+    border-radius: 100px; font-size: 14px;
+    color: var(--ml-navy); font-family: inherit;
+    transition: all 0.2s ease; min-height: 42px;
+}
+.ml-search-input:focus {
+    outline: none; background: #fff;
+    border-color: var(--ml-red);
+    box-shadow: 0 0 0 4px rgba(211, 47, 47, 0.08);
+}
+
+/* ============================================
+   LISTINGS GRID
+   ============================================ */
+.ml-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+    margin-bottom: 32px;
+}
+@media (min-width: 640px) {
+    .ml-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 1024px) {
+    .ml-grid { grid-template-columns: repeat(3, 1fr); gap: 24px; }
+}
+
+.ml-card {
+    background: #fff;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--ml-border);
+    overflow: hidden;
+    transition: all 0.25s ease;
+    display: flex; flex-direction: column;
+    box-shadow: var(--shadow-card);
+}
+.ml-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-hover);
+    border-color: #CBD5E1;
+}
+
+.ml-card-img {
+    width: 100%; height: 190px;
+    position: relative; overflow: hidden;
+    background: #E2E8F0;
+}
+.ml-card-img img {
+    width: 100%; height: 100%;
+    object-fit: cover; display: block;
+    opacity: 0; transition: opacity 0.4s ease, transform 0.4s ease;
+}
+.ml-card-img img.loaded { opacity: 1; }
+.ml-card:hover .ml-card-img img { transform: scale(1.04); }
+
+.ml-card-img-placeholder {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #4285f4 0%, #34a853 100%);
+    color: #fff; font-size: 2.5rem;
+}
+
+.ml-card-badge {
+    position: absolute; top: 12px; right: 12px;
+    padding: 5px 12px; border-radius: 100px;
+    font-size: 10.5px; font-weight: 700;
+    letter-spacing: 0.04em; text-transform: uppercase;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(8px);
+    display: inline-flex; align-items: center; gap: 4px;
+}
+.ml-card-badge.featured {
+    background: linear-gradient(135deg, #FDE68A 0%, #D4A017 100%);
+    color: #78350F;
+}
+.ml-card-badge.free { color: var(--ml-navy); }
+
+.ml-card-body {
+    padding: 18px; flex: 1;
+    display: flex; flex-direction: column;
+}
+
+.ml-card-title {
+    font-size: 15px; font-weight: 700;
+    color: var(--ml-navy); margin: 0 0 10px;
+    line-height: 1.35;
+    overflow: hidden; text-overflow: ellipsis;
+    display: -webkit-box; -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    min-height: 2.6em;
+}
+
+.ml-card-price {
+    font-size: 15px; font-weight: 800;
+    color: var(--ml-green); margin: 0 0 12px;
+}
+.ml-card-price small {
+    font-size: 11.5px; font-weight: 500;
+    color: var(--ml-slate); margin-left: 2px;
+}
+
+.ml-card-meta {
+    display: flex; flex-wrap: wrap;
+    gap: 10px; margin-bottom: 12px;
+    font-size: 12px; color: var(--ml-slate);
+}
+.ml-card-meta-item {
+    display: inline-flex; align-items: center; gap: 4px;
+}
+.ml-card-meta-item i {
+    color: var(--ml-slate); opacity: 0.6; font-size: 11px;
+}
+
+.ml-card-amenities {
+    display: flex; flex-wrap: wrap;
+    gap: 6px; margin-bottom: 14px;
+}
+.ml-amenity-tag {
+    padding: 3px 9px; border-radius: 100px;
+    background: var(--ml-bg); border: 1px solid var(--ml-border);
+    font-size: 10.5px; font-weight: 600;
+    color: var(--ml-slate); white-space: nowrap;
+}
+
+.ml-card-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; padding-top: 14px;
+    border-top: 1px solid var(--ml-border);
+    margin-top: auto;
+}
+
+.ml-status {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 600;
+}
+.ml-status-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+}
+.ml-status-dot.approved { background: var(--ml-green); box-shadow: 0 0 6px rgba(5, 150, 105, 0.5); }
+.ml-status-dot.pending { background: #F59E0B; box-shadow: 0 0 6px rgba(245, 158, 11, 0.5); }
+.ml-status.approved { color: var(--ml-green); }
+.ml-status.pending { color: #B45309; }
+
+.ml-card-actions {
+    display: flex; gap: 6px;
+}
+.ml-icon-btn {
+    width: 36px; height: 36px;
+    border-radius: 10px; border: 1.5px solid var(--ml-border);
+    background: #fff; color: var(--ml-navy);
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 13px;
+    transition: all 0.2s ease;
+    text-decoration: none; font-family: inherit;
+    flex-shrink: 0;
+}
+.ml-icon-btn:hover {
+    background: var(--ml-navy); color: #fff;
+    border-color: var(--ml-navy);
+    transform: translateY(-1px);
+}
+.ml-icon-btn.view:hover { background: #3B82F6; border-color: #3B82F6; }
+.ml-icon-btn.edit:hover { background: var(--ml-gold); border-color: var(--ml-gold); }
+.ml-icon-btn.delete:hover { background: var(--ml-red); border-color: var(--ml-red); }
+.ml-icon-btn.copy:hover { background: var(--ml-green); border-color: var(--ml-green); }
+/* ============================================
+   EMPTY STATE
+   ============================================ */
+.ml-empty {
+    grid-column: 1 / -1;
+    background: #fff;
+    border: 2px dashed var(--ml-border);
+    border-radius: var(--radius-lg);
+    padding: 64px 24px;
+    text-align: center;
+}
+.ml-empty-icon {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(211,47,47,0.1), rgba(212,160,23,0.1));
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 20px;
+    font-size: 28px; color: var(--ml-red);
+}
+.ml-empty h3 {
+    font-size: 1.35rem; font-weight: 800;
+    color: var(--ml-navy); margin: 0 0 10px;
+}
+.ml-empty p {
+    font-size: 14.5px; color: var(--ml-slate);
+    max-width: 480px; margin: 0 auto 24px;
+    line-height: 1.65;
+}
+
+/* ============================================
+   PAGINATION
+   ============================================ */
+.ml-pagination {
+    display: flex; justify-content: center; align-items: center;
+    gap: 6px; flex-wrap: wrap; margin-top: 12px;
+}
+.ml-page-link {
+    min-width: 40px; height: 40px;
+    padding: 0 12px;
+    border-radius: 10px; border: 1.5px solid var(--ml-border);
+    background: #fff; color: var(--ml-navy);
+    display: inline-flex; align-items: center; justify-content: center;
+    text-decoration: none; font-weight: 700; font-size: 13px;
+    transition: all 0.2s ease;
+}
+.ml-page-link:hover {
+    background: var(--ml-bg); border-color: var(--ml-navy);
+}
+.ml-page-link.current {
+    background: var(--ml-red); color: #fff;
+    border-color: var(--ml-red);
+    box-shadow: 0 6px 16px -6px rgba(211, 47, 47, 0.5);
+}
+.ml-page-link.disabled {
+    opacity: 0.4; cursor: not-allowed;
+}
+.ml-page-link i { font-size: 11px; }
+
+/* ============================================
+   MODAL
+   ============================================ */
+.ml-modal {
+    display: none; position: fixed; inset: 0;
+    background: rgba(15, 27, 45, 0.6);
+    backdrop-filter: blur(6px);
+    z-index: 9999; align-items: center;
+    justify-content: center; padding: 20px;
+}
+.ml-modal.active { display: flex; }
+.ml-modal-content {
+    background: #fff; border-radius: var(--radius-lg);
+    padding: 32px 28px; max-width: 440px; width: 100%;
+    box-shadow: 0 40px 80px -20px rgba(15, 27, 45, 0.5);
+    animation: mlModalIn 0.25s ease-out;
+}
+@keyframes mlModalIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+}
+.ml-modal-title {
+    font-size: 1.25rem; font-weight: 800;
+    color: var(--ml-navy); margin: 0 0 12px;
+    display: flex; align-items: center; gap: 10px;
+}
+.ml-modal-title i { color: var(--ml-red); }
+.ml-modal-text {
+    font-size: 14px; color: var(--ml-slate);
+    line-height: 1.6; margin: 0 0 24px;
+}
+.ml-modal-actions {
+    display: flex; gap: 10px;
+}
+@media (max-width: 480px) {
+    .ml-modal-actions { flex-direction: column-reverse; }
+}
+.ml-modal-actions .ml-btn { flex: 1; }
+.ml-btn.danger {
+    background: var(--ml-red); color: #fff;
+    box-shadow: 0 8px 20px -8px rgba(211, 47, 47, 0.5);
+}
+.ml-btn.danger:hover { background: var(--ml-red-dark); transform: translateY(-2px); }
+.ml-btn.secondary {
+    background: #fff; color: var(--ml-navy); border-color: var(--ml-border);
+}
+.ml-btn.secondary:hover { border-color: var(--ml-navy); }
+
+/* Loading */
+.ml-loading {
+    position: fixed; inset: 0;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
+    display: none; align-items: center;
+    justify-content: center; z-index: 10000;
+}
+.ml-loading.active { display: flex; }
+.ml-spinner {
+    width: 48px; height: 48px;
+    border: 3px solid #E2E8F0;
+    border-top-color: var(--ml-red);
+    border-radius: 50%;
+    animation: mlSpin 1s linear infinite;
+}
+@keyframes mlSpin { to { transform: rotate(360deg); } }
+
+/* Responsive */
+@media (max-width: 640px) {
+    .my-listings-container { padding: 16px 14px 60px; }
+    .ml-header { padding: 22px 20px; }
+    .ml-stat-card { padding: 14px 12px; gap: 10px; }
+    .ml-stat-icon { width: 38px; height: 38px; font-size: 15px; }
+    .ml-stat-value { font-size: 1.25rem; }
+    .ml-stat-label { font-size: 10.5px; }
+    .ml-card-img { height: 170px; }
+    .ml-card-body { padding: 16px; }
+    .ml-page-link { min-width: 36px; height: 36px; padding: 0 10px; }
+    .ml-btn { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+</style>
+
+<div class="my-listings-container">
+
+    <!-- Loading -->
+    <div class="ml-loading" id="mlLoading">
+        <div class="ml-spinner"></div>
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="ml-alert {{ message.tags }}" role="alert">
+                <i class="fa fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-circle{% elif message.tags == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %}"></i>
+                <span>{{ message }}</span>
+                <button type="button" class="ml-close" onclick="this.parentElement.remove()">&times;</button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Header -->
+    <div class="ml-header">
+        <div class="ml-header-text">
+            <h1>My Listings</h1>
+            <p>Manage all your property listings in one place</p>
+        </div>
+        <a href="{% url 'submit_listing' %}" class="ml-btn primary">
+            <i class="fa fa-plus"></i> Create New Listing
+        </a>
+    </div>
+
+    <!-- Stats -->
+    <div class="ml-stats">
+        <div class="ml-stat-card">
+            <div class="ml-stat-icon total"><i class="fa fa-home"></i></div>
+            <div class="ml-stat-body">
+                <p class="ml-stat-value">{{ listings.count }}</p>
+                <p class="ml-stat-label">Total</p>
+            </div>
+        </div>
+        <div class="ml-stat-card">
+            <div class="ml-stat-icon active"><i class="fa fa-check-circle"></i></div>
+            <div class="ml-stat-body">
+                <p class="ml-stat-value">{{ active_listings.count }}</p>
+                <p class="ml-stat-label">Active</p>
+            </div>
+        </div>
+        <div class="ml-stat-card">
+            <div class="ml-stat-icon featured"><i class="fa fa-crown"></i></div>
+            <div class="ml-stat-body">
+                <p class="ml-stat-value">{{ featured_listings.count }}</p>
+                <p class="ml-stat-label">Featured</p>
+            </div>
+        </div>
+        <div class="ml-stat-card">
+            <div class="ml-stat-icon pending"><i class="fa fa-clock"></i></div>
+            <div class="ml-stat-body">
+                <p class="ml-stat-value">{{ pending_bookings }}</p>
+                <p class="ml-stat-label">Pending</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="ml-filter-bar">
+        <div class="ml-filter-tabs" role="tablist">
+            <button class="ml-filter-tab active" data-filter="all">
+                <i class="fa fa-layer-group"></i> All
+            </button>
+            <button class="ml-filter-tab" data-filter="featured">
+                <i class="fa fa-star"></i> Featured
+            </button>
+            <button class="ml-filter-tab" data-filter="free">
+                <i class="fa fa-tag"></i> Free
+            </button>
+            <button class="ml-filter-tab" data-filter="approved">
+                <i class="fa fa-check-circle"></i> Active
+            </button>
+        </div>
+        <div class="ml-search-wrap">
+            <i class="fa fa-search"></i>
+            <input type="text" class="ml-search-input" id="mlSearch" placeholder="Search by title or location...">
+        </div>
+    </div>
+
+    <!-- Grid -->
+    <div class="ml-grid" id="mlGrid">
+        {% if listings %}
+            {% for listing in listings %}
+            <div class="ml-card" data-listing-type="{{ listing.listing_type }}" data-listing-approved="{{ listing.is_approved|yesno:'true,false' }}">
+                <div class="ml-card-img">
+                    {% if listing.main_image %}
+                        <img src="{{ listing.main_image.url }}" alt="{{ listing.title }}" loading="lazy" onload="this.classList.add('loaded');">
+                    {% else %}
+                        <div class="ml-card-img-placeholder"><i class="fa fa-home"></i></div>
+                    {% endif %}
+                    <span class="ml-card-badge {{ listing.listing_type }}">
+                        {% if listing.listing_type == 'featured' %}<i class="fa fa-crown"></i> Featured{% else %}<i class="fa fa-tag"></i> Free{% endif %}
+                    </span>
+                </div>
+
+                <div class="ml-card-body">
+                    <h3 class="ml-card-title">{{ listing.title|truncatechars:60 }}</h3>
+
+                    <p class="ml-card-price">
+                        {% if listing.transaction_type == 'shortlet' and listing.price_per_night %}
+                            KSh {{ listing.price_per_night|floatformat:0 }} <small>/ night</small>
+                        {% elif listing.transaction_type == 'rent' and listing.price_per_month %}
+                            KSh {{ listing.price_per_month|floatformat:0 }} <small>/ month</small>
+                        {% elif listing.transaction_type == 'sale' and listing.price %}
+                            KSh {{ listing.price|floatformat:0 }} <small>total</small>
+                        {% else %}
+                            Price on request
+                        {% endif %}
+                    </p>
+
+                    <div class="ml-card-meta">
+                        <span class="ml-card-meta-item"><i class="fa fa-map-marker-alt"></i> {{ listing.get_location_display }}</span>
+                        <span class="ml-card-meta-item"><i class="fa fa-users"></i> {{ listing.guests }}</span>
+                        <span class="ml-card-meta-item"><i class="fa fa-bed"></i> {{ listing.bedrooms }}</span>
+                    </div>
+
+                    {% if listing.wifi or listing.parking or listing.pool or listing.ac or listing.kitchen or listing.tv %}
+                    <div class="ml-card-amenities">
+                        {% if listing.wifi %}<span class="ml-amenity-tag">WiFi</span>{% endif %}
+                        {% if listing.parking %}<span class="ml-amenity-tag">Parking</span>{% endif %}
+                        {% if listing.pool %}<span class="ml-amenity-tag">Pool</span>{% endif %}
+                        {% if listing.ac %}<span class="ml-amenity-tag">AC</span>{% endif %}
+                        {% if listing.kitchen %}<span class="ml-amenity-tag">Kitchen</span>{% endif %}
+                        {% if listing.tv %}<span class="ml-amenity-tag">TV</span>{% endif %}
+                    </div>
+                    {% endif %}
+
+                    <div class="ml-card-footer">
+                        <div class="ml-status {% if listing.is_approved %}approved{% else %}pending{% endif %}">
+                            <span class="ml-status-dot {% if listing.is_approved %}approved{% else %}pending{% endif %}"></span>
+                            {% if listing.is_approved %}Active{% else %}Pending{% endif %}
+                        </div>
+                        <div class="ml-card-actions">
+                            <button type="button" class="ml-icon-btn copy" title="Copy Link" aria-label="Copy link to listing"
+        onclick="copyListingLink('{{ request.scheme }}://{{ request.get_host }}{{ listing.get_absolute_url }}')">
+    <i class="fa fa-link"></i>
+</button>
+                            <a href="{{ listing.get_absolute_url }}" class="ml-icon-btn view" title="View" aria-label="View listing">
+                                <i class="fa fa-eye"></i>
+                            </a>
+                            <a href="{% url 'edit_bnb_listing' listing.id %}" class="ml-icon-btn edit" title="Edit" aria-label="Edit listing">
+                                <i class="fa fa-edit"></i>
+                            </a>
+                            <button type="button" class="ml-icon-btn delete" title="Delete" aria-label="Delete listing"
+                                    onclick="showDeleteModal('{{ listing.id }}', '{{ listing.title|escapejs }}')">
+                                <i class="fa fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="ml-empty">
+                <div class="ml-empty-icon"><i class="fa fa-home"></i></div>
+                <h3>No Listings Yet</h3>
+                <p>You haven't created any BnB listings yet. Start by creating your first listing to share your property with travelers.</p>
+                <a href="{% url 'advertise_bnb' %}" class="ml-btn primary" style="max-width: 280px; margin: 0 auto;">
+                    <i class="fa fa-plus"></i> Create Your First Listing
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Pagination -->
+    {% if listings and listings.paginator.num_pages > 1 %}
+    <nav class="ml-pagination" aria-label="Pagination">
+        {% if listings.has_previous %}
+            <a href="?page={{ listings.previous_page_number }}" class="ml-page-link" aria-label="Previous page">
+                <i class="fa fa-chevron-left"></i>
+            </a>
+        {% else %}
+            <span class="ml-page-link disabled"><i class="fa fa-chevron-left"></i></span>
+        {% endif %}
+
+        {% for num in listings.paginator.page_range %}
+            {% if listings.number == num %}
+                <span class="ml-page-link current">{{ num }}</span>
+            {% elif num > listings.number|add:'-3' and num < listings.number|add:'3' %}
+                <a href="?page={{ num }}" class="ml-page-link">{{ num }}</a>
+            {% endif %}
+        {% endfor %}
+
+        {% if listings.has_next %}
+            <a href="?page={{ listings.next_page_number }}" class="ml-page-link" aria-label="Next page">
+                <i class="fa fa-chevron-right"></i>
+            </a>
+        {% else %}
+            <span class="ml-page-link disabled"><i class="fa fa-chevron-right"></i></span>
+        {% endif %}
+    </nav>
+    {% endif %}
+
+</div>
+
+<!-- Delete Modal -->
+<div class="ml-modal" id="mlDeleteModal">
+    <div class="ml-modal-content">
+        <h3 class="ml-modal-title"><i class="fa fa-exclamation-triangle"></i> Delete Listing</h3>
+        <p class="ml-modal-text" id="mlDeleteText">Are you sure you want to delete this listing? This action cannot be undone.</p>
+        <div class="ml-modal-actions">
+            <button type="button" class="ml-btn secondary" onclick="hideDeleteModal()">Cancel</button>
+            <button type="button" class="ml-btn danger" id="mlConfirmDeleteBtn">
+                <i class="fa fa-trash"></i> Delete
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    'use strict';
+
+    // ============================================
+    // FILTER & SEARCH
+    // ============================================
+    var filterTabs = document.querySelectorAll('.ml-filter-tab');
+    var searchInput = document.getElementById('mlSearch');
+    var cards = document.querySelectorAll('.ml-card');
+
+    var currentFilter = 'all';
+    var currentSearch = '';
+
+    function applyFilters() {
+        cards.forEach(function (card) {
+            var type = card.dataset.listingType;
+            var approved = card.dataset.listingApproved === 'true';
+            var title = card.querySelector('.ml-card-title').textContent.toLowerCase();
+            var metaText = card.querySelector('.ml-card-meta') ? card.querySelector('.ml-card-meta').textContent.toLowerCase() : '';
+
+            var show = true;
+
+            // Filter type
+            if (currentFilter === 'featured' && type !== 'featured') show = false;
+            if (currentFilter === 'free' && type !== 'free') show = false;
+            if (currentFilter === 'approved' && !approved) show = false;
+
+            // Search
+            if (currentSearch && !title.includes(currentSearch) && !metaText.includes(currentSearch)) {
+                show = false;
+            }
+
+            card.style.display = show ? '' : 'none';
+        });
+    }
+
+    filterTabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+            filterTabs.forEach(function (t) { t.classList.remove('active'); });
+            tab.classList.add('active');
+            currentFilter = tab.dataset.filter;
+            applyFilters();
+        });
+    });
+
+    if (searchInput) {
+        searchInput.addEventListener('input', function (e) {
+            currentSearch = e.target.value.toLowerCase().trim();
+            applyFilters();
+        });
+    }
+
+    // ============================================
+    // DELETE MODAL
+    // ============================================
+    var deleteModal = document.getElementById('mlDeleteModal');
+    var deleteText = document.getElementById('mlDeleteText');
+    var confirmBtn = document.getElementById('mlConfirmDeleteBtn');
+    var pendingDeleteId = null;
+
+    window.showDeleteModal = function (id, title) {
+        pendingDeleteId = id;
+        deleteText.innerHTML = 'Are you sure you want to delete <strong>' + title + '</strong>? This action cannot be undone.';
+        deleteModal.classList.add('active');
+    };
+
+    window.hideDeleteModal = function () {
+        deleteModal.classList.remove('active');
+        pendingDeleteId = null;
+    };
+
+    deleteModal.addEventListener('click', function (e) {
+        if (e.target === deleteModal) hideDeleteModal();
+    });
+
+    confirmBtn.addEventListener('click', function () {
+        if (!pendingDeleteId) return;
+        var form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '/delete/' + pendingDeleteId + '/';
+        form.style.display = 'none';
+
+        var csrf = document.createElement('input');
+        csrf.type = 'hidden';
+        csrf.name = 'csrfmiddlewaretoken';
+        csrf.value = '{{ csrf_token }}';
+
+        form.appendChild(csrf);
+        document.body.appendChild(form);
+
+        // Show loading
+        document.getElementById('mlLoading').classList.add('active');
+        form.submit();
+    });
+
+    // ============================================
+    // AUTO-HIDE MESSAGES
+    // ============================================
+    setTimeout(function () {
+        document.querySelectorAll('.ml-alert').forEach(function (el) {
+            el.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(-10px)';
+            setTimeout(function () { el.remove(); }, 300);
+        });
+    }, 6000);
+    // ============================================
+    // COPY LINK FUNCTIONALITY
+    // ============================================
+    window.copyListingLink = function(url) {
+        if (navigator.clipboard && window.isSecureContext) {
+            // Modern browsers on HTTPS
+            navigator.clipboard.writeText(url).then(function() {
+                showCopyToast('Link copied to clipboard!');
+            }).catch(function() {
+                fallbackCopy(url);
+            });
+        } else {
+            // Fallback for older browsers or HTTP
+            fallbackCopy(url);
+        }
+    };
+
+    function fallbackCopy(text) {
+        var textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+            document.execCommand('copy');
+            showCopyToast('Link copied!');
+        } catch (err) {
+            alert('Please copy manually: ' + text);
+        }
+        document.body.removeChild(textarea);
+    }
+
+    function showCopyToast(message) {
+        var toast = document.createElement('div');
+        toast.textContent = message;
+        toast.style.cssText = 'position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#0F1B2D;color:#fff;padding:12px 24px;border-radius:100px;font-size:14px;font-weight:600;z-index:10001;box-shadow:0 8px 24px rgba(0,0,0,0.2);animation:slideInDown 0.3s ease-out;';
+        document.body.appendChild(toast);
+        setTimeout(function() {
+            toast.style.opacity = '0';
+            toast.style.transition = 'opacity 0.3s ease';
+            setTimeout(function() { toast.remove(); }, 300);
+        }, 2000);
+    }
+})();
+</script>
+
+{% endblock %}

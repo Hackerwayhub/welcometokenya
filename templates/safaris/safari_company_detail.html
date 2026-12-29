@@ -1,0 +1,788 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block og_tags %}
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="bnb.co.ke">
+  <meta property="og:title" content="{{ company.name }} — Safari Operator">
+  <meta property="og:description" content="{{ company.description|default:''|truncatechars:155 }}">
+  <meta property="og:url" content="{{ request.build_absolute_uri }}">
+  {% if company.cover_image %}
+    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ company.cover_image.url }}">
+  {% elif company.logo %}
+    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ company.logo.url }}">
+  {% endif %}
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ company.name }} — Safari Operator">
+  <meta name="twitter:description" content="{{ company.description|default:''|truncatechars:155 }}">
+{% endblock %}
+
+{% block extra_head %}
+  <meta name="description" content="{{ company.name }} — {{ company.get_company_type_display }} in {{ company.headquarters|default:'Kenya' }}. {{ company.description|default:''|truncatechars:120 }}">
+  <link rel="canonical" href="{{ request.build_absolute_uri }}">
+{% endblock %}
+
+{% block content %}
+
+<style>
+:root {
+    --safari-brown: #8B6F2E;
+    --safari-brown-dark: #6B531F;
+    --safari-gold: #D4A017;
+    --text-primary: #2d3748;
+    --text-secondary: #4a5568;
+    --text-muted: #718096;
+    --border-light: #e2e8f0;
+    --bg-subtle: #f8fafc;
+    --success: #28a745;
+}
+
+body {
+    background: #f5f7fa;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: var(--text-primary);
+}
+
+/* ============================================
+   CONTAINER
+   ============================================ */
+.company-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 16px;
+    width: 100%;
+    overflow-x: clip;
+}
+
+.back-link {
+    margin-bottom: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--safari-brown);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: color 0.2s ease;
+}
+.back-link:hover { color: var(--safari-brown-dark); }
+.back-link i { font-size: 0.9rem; }
+
+/* ============================================
+   COVER BANNER
+   ============================================ */
+.cover-banner {
+    position: relative;
+    width: 100%;
+    height: 280px;
+    border-radius: 20px;
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--safari-brown) 0%, #C9A961 100%);
+    margin-bottom: 0;
+}
+.cover-banner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.cover-banner::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.5), transparent 60%);
+    pointer-events: none;
+}
+
+/* ============================================
+   COMPANY HEADER (overlaps cover)
+   ============================================ */
+.company-header {
+    background: #fff;
+    border-radius: 20px;
+    padding: 28px 32px;
+    margin: -80px 20px 0 20px;
+    position: relative;
+    z-index: 2;
+    box-shadow: 0 12px 32px -12px rgba(0,0,0,0.15);
+    border: 1px solid var(--border-light);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    align-items: flex-start;
+}
+
+.company-logo {
+    width: 100px;
+    height: 100px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, rgba(139, 111, 46, 0.1), rgba(212, 160, 23, 0.08));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 3px solid #fff;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+    margin-top: -50px;
+}
+.company-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.company-logo i {
+    font-size: 2.5rem;
+    color: var(--safari-brown);
+}
+
+.company-info {
+    flex: 1;
+    min-width: 240px;
+}
+
+.company-name {
+    font-size: clamp(1.4rem, 3.5vw, 2rem);
+    font-weight: 800;
+    color: var(--text-primary);
+    margin: 0 0 8px;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.company-name .verified-badge {
+    color: var(--success);
+    font-size: 0.9rem;
+    padding: 4px 10px;
+    background: rgba(40, 167, 69, 0.1);
+    border-radius: 50px;
+    font-weight: 700;
+}
+
+.company-type {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    background: rgba(139, 111, 46, 0.1);
+    color: var(--safari-brown);
+    border-radius: 50px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 10px;
+}
+
+.company-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 10px;
+    color: var(--text-secondary);
+    font-size: 0.88rem;
+}
+.company-meta-row .meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.company-meta-row i { color: var(--safari-brown); }
+
+.company-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 14px;
+}
+.stat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-light);
+    border-radius: 10px;
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+.stat-pill i { color: var(--safari-brown); font-size: 0.75rem; }
+
+/* ============================================
+   CONTACT ACTIONS (right side of header)
+   ============================================ */
+.company-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    flex-shrink: 0;
+    align-self: center;
+}
+
+.btn-contact {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border-radius: 100px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    min-height: 44px;
+}
+.btn-contact-wa {
+    background: #25D366;
+    color: #fff;
+    box-shadow: 0 4px 12px -4px rgba(37, 211, 102, 0.5);
+}
+.btn-contact-wa:hover {
+    background: #128C7E;
+    transform: translateY(-1px);
+    color: #fff;
+}
+.btn-contact-call {
+    background: var(--bg-subtle);
+    color: var(--text-primary);
+    border: 1.5px solid var(--border-light);
+}
+.btn-contact-call:hover {
+    border-color: var(--safari-brown);
+    color: var(--safari-brown);
+    transform: translateY(-1px);
+}
+.btn-contact-web {
+    background: var(--safari-brown);
+    color: #fff;
+}
+.btn-contact-web:hover {
+    background: var(--safari-brown-dark);
+    transform: translateY(-1px);
+    color: #fff;
+}
+
+/* ============================================
+   ABOUT SECTION
+   ============================================ */
+.about-section {
+    background: #fff;
+    border-radius: 18px;
+    padding: 28px;
+    margin: 24px 0;
+    border: 1px solid var(--border-light);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+}
+
+.section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--bg-subtle);
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+}
+.section-title i {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, rgba(139, 111, 46, 0.1), rgba(212, 160, 23, 0.08));
+    color: var(--safari-brown);
+    font-size: 0.95rem;
+    flex-shrink: 0;
+}
+
+.about-text {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    line-height: 1.7;
+    white-space: pre-line;
+}
+
+.credentials-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--bg-subtle);
+}
+
+.credential-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--bg-subtle);
+    border-radius: 10px;
+    font-size: 0.87rem;
+}
+.credential-item i {
+    color: var(--safari-brown);
+    font-size: 0.95rem;
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+.credential-item strong {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 2px;
+}
+.credential-item span {
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+/* ============================================
+   SAFARIS GRID
+   ============================================ */
+.safaris-section {
+    margin: 32px 0 40px;
+}
+
+.safaris-section-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.safaris-count {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+.safaris-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+/* ============================================
+   EMPTY STATE
+   ============================================ */
+.empty-state {
+    background: #fff;
+    border: 2px dashed var(--border-light);
+    border-radius: 18px;
+    padding: 60px 30px;
+    text-align: center;
+}
+.empty-state-icon {
+    font-size: 3.5rem;
+    color: var(--border-light);
+    margin-bottom: 18px;
+}
+.empty-state h3 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0 0 10px;
+}
+.empty-state p {
+    color: var(--text-muted);
+    font-size: 0.92rem;
+    max-width: 420px;
+    margin: 0 auto 20px;
+    line-height: 1.6;
+}
+
+/* ============================================
+   PAGINATION
+   ============================================ */
+.pagination-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 32px;
+    flex-wrap: wrap;
+}
+.page-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    height: 40px;
+    padding: 0 14px;
+    border-radius: 50px;
+    background: #fff;
+    color: var(--text-primary);
+    border: 1px solid var(--border-light);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+}
+.page-link:hover {
+    background: var(--safari-brown);
+    color: #fff;
+    border-color: var(--safari-brown);
+}
+.page-link.active {
+    background: var(--safari-brown);
+    color: #fff;
+    border-color: var(--safari-brown);
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media (max-width: 768px) {
+    .company-container { padding: 12px; }
+    .cover-banner { height: 180px; border-radius: 16px; }
+    .company-header {
+        margin: -50px 8px 0 8px;
+        padding: 20px;
+        border-radius: 16px;
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .company-logo {
+        width: 80px;
+        height: 80px;
+        margin: -40px auto 0;
+        border-radius: 14px;
+    }
+    .company-logo i { font-size: 2rem; }
+    .company-name { font-size: 1.4rem; }
+    .company-actions {
+        width: 100%;
+        justify-content: stretch;
+    }
+    .btn-contact { flex: 1; }
+    .about-section { padding: 20px; }
+    .safaris-grid { grid-template-columns: 1fr; gap: 16px; }
+}
+
+@media (max-width: 480px) {
+    .company-header { margin: -40px 4px 0 4px; padding: 18px; }
+    .company-meta-row { font-size: 0.82rem; gap: 10px; }
+    .stat-pill { padding: 5px 10px; font-size: 0.75rem; }
+    .section-title { font-size: 1.05rem; }
+    .btn-contact { width: 100%; font-size: 0.85rem; }
+}
+
+/* ============================================
+   PRINT
+   ============================================ */
+@media print {
+    .company-actions, .back-link, .pagination-wrap { display: none !important; }
+    .cover-banner { height: 120px; }
+    body { background: #fff !important; }
+}
+</style>
+
+<div class="company-container">
+
+    <!-- Back link -->
+    <a href="{% url 'safari_list' %}" class="back-link">
+        <i class="fa fa-arrow-left" aria-hidden="true"></i> Back to All Safaris
+    </a>
+
+    {% if company %}
+
+    <!-- ============================================
+         COVER BANNER
+         ============================================ -->
+    <div class="cover-banner">
+        {% if company.cover_image %}
+            <img src="{{ company.cover_image.url }}" alt="{{ company.name }} cover">
+        {% endif %}
+    </div>
+
+    <!-- ============================================
+         COMPANY HEADER
+         ============================================ -->
+    <div class="company-header">
+
+        <!-- Logo -->
+        <div class="company-logo">
+            {% if company.logo %}
+                <img src="{{ company.logo.url }}" alt="{{ company.name }} logo">
+            {% else %}
+                <i class="fa fa-building-columns"></i>
+            {% endif %}
+        </div>
+
+        <!-- Info -->
+        <div class="company-info">
+            <div class="company-type">
+                <i class="fa fa-briefcase"></i>
+                {{ company.get_company_type_display }}
+            </div>
+
+            <h1 class="company-name">
+                {{ company.name }}
+                {% if company.is_verified %}
+                    <span class="verified-badge">
+                        <i class="fa fa-check-circle"></i> Verified
+                    </span>
+                {% endif %}
+            </h1>
+
+            <div class="company-meta-row">
+                {% if company.headquarters %}
+                <span class="meta-item">
+                    <i class="fa fa-map-marker"></i>
+                    {{ company.headquarters }}
+                </span>
+                {% endif %}
+                {% if company.year_established %}
+                <span class="meta-item">
+                    <i class="fa fa-calendar"></i>
+                    Est. {{ company.year_established }}
+                </span>
+                {% endif %}
+                {% if company.license_number %}
+                <span class="meta-item">
+                    <i class="fa fa-certificate"></i>
+                    License: {{ company.license_number }}
+                </span>
+                {% endif %}
+            </div>
+
+            <div class="company-stats">
+                <div class="stat-pill">
+                    <i class="fa fa-binoculars"></i>
+                    {{ total_count }} Safari{{ total_count|pluralize }}
+                </div>
+                {% if company.total_reviews %}
+                <div class="stat-pill">
+                    <i class="fa fa-star" style="color: var(--safari-gold);"></i>
+                    {{ company.average_rating }} / 5 ({{ company.total_reviews }} review{{ company.total_reviews|pluralize }})
+                </div>
+                {% endif %}
+                {% if company.is_featured %}
+                <div class="stat-pill">
+                    <i class="fa fa-crown" style="color: var(--safari-gold);"></i>
+                    Featured Operator
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Contact Actions -->
+        <div class="company-actions">
+            {% if company.whatsapp %}
+            <a href="https://wa.me/{{ company.whatsapp|cut:'+'|cut:' ' }}"
+               target="_blank"
+               class="btn-contact btn-contact-wa"
+               aria-label="Chat on WhatsApp">
+                <i class="fab fa-whatsapp"></i> WhatsApp
+            </a>
+            {% endif %}
+            {% if company.phone %}
+            <a href="tel:{{ company.phone }}"
+               class="btn-contact btn-contact-call"
+               aria-label="Call company">
+                <i class="fa fa-phone"></i> Call
+            </a>
+            {% endif %}
+            {% if company.website %}
+            <a href="{{ company.website }}"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="btn-contact btn-contact-web"
+               aria-label="Visit website">
+                <i class="fa fa-globe"></i> Website
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- ============================================
+         ABOUT SECTION
+         ============================================ -->
+    {% if company.description or company.contact_person or company.address or company.email %}
+    <div class="about-section">
+        <div class="section-header">
+            <h2 class="section-title">
+                <i class="fa fa-info-circle"></i>
+                About {{ company.name }}
+            </h2>
+        </div>
+
+        {% if company.description %}
+        <div class="about-text">{{ company.description }}</div>
+        {% endif %}
+
+        <div class="credentials-grid">
+            {% if company.contact_person %}
+            <div class="credential-item">
+                <i class="fa fa-user"></i>
+                <div>
+                    <strong>Contact Person</strong>
+                    <span>{{ company.contact_person }}</span>
+                </div>
+            </div>
+            {% endif %}
+            {% if company.email %}
+            <div class="credential-item">
+                <i class="fa fa-envelope"></i>
+                <div>
+                    <strong>Email</strong>
+                    <span>{{ company.email }}</span>
+                </div>
+            </div>
+            {% endif %}
+            {% if company.phone %}
+            <div class="credential-item">
+                <i class="fa fa-phone"></i>
+                <div>
+                    <strong>Phone</strong>
+                    <span>{{ company.phone }}</span>
+                </div>
+            </div>
+            {% endif %}
+            {% if company.website %}
+            <div class="credential-item">
+                <i class="fa fa-globe"></i>
+                <div>
+                    <strong>Website</strong>
+                    <span>{{ company.website|truncatechars:40 }}</span>
+                </div>
+            </div>
+            {% endif %}
+            {% if company.address %}
+            <div class="credential-item" style="grid-column: 1 / -1;">
+                <i class="fa fa-map-marker"></i>
+                <div>
+                    <strong>Address</strong>
+                    <span>{{ company.address }}</span>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ============================================
+         SAFARI PACKAGES
+         ============================================ -->
+    <div class="safaris-section">
+        <div class="safaris-section-header">
+            <h2 class="section-title">
+                <i class="fa fa-binoculars"></i>
+                Safari Packages
+            </h2>
+            {% if total_count %}
+            <span class="safaris-count">
+                {{ total_count }} package{{ total_count|pluralize }} available
+            </span>
+            {% endif %}
+        </div>
+
+        {% if packages %}
+            <div class="safaris-grid">
+                {% for safari in packages %}
+                    {% include "safaris/_safari_card.html" with safari=safari %}
+                {% endfor %}
+            </div>
+
+            <!-- Pagination -->
+            {% if page_obj.has_other_pages %}
+            <div class="pagination-wrap">
+                {% if page_obj.has_previous %}
+                    <a href="?page={{ page_obj.previous_page_number }}" class="page-link">
+                        <i class="fa fa-chevron-left"></i>
+                    </a>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                    {% if num == page_obj.number %}
+                        <span class="page-link active">{{ num }}</span>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                        <a href="?page={{ num }}" class="page-link">{{ num }}</a>
+                    {% endif %}
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}" class="page-link">
+                        <i class="fa fa-chevron-right"></i>
+                    </a>
+                {% endif %}
+            </div>
+            {% endif %}
+
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon">
+                    <i class="fa fa-binoculars"></i>
+                </div>
+                <h3>No safaris yet</h3>
+                <p>
+                    {{ company.name }} hasn't published any safari packages yet.
+                    Check back soon, or browse all safaris across Kenya.
+                </p>
+                <a href="{% url 'safari_list' %}" class="btn-contact btn-contact-web">
+                    <i class="fa fa-compass"></i> Browse All Safaris
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+    {% else %}
+    <!-- ============================================
+         COMPANY NOT FOUND
+         ============================================ -->
+    <div class="empty-state" style="margin-top: 40px;">
+        <div class="empty-state-icon">
+            <i class="fa fa-building"></i>
+        </div>
+        <h3>Company Not Found</h3>
+        <p>
+            The safari company you're looking for doesn't exist or may have been removed.
+        </p>
+        <a href="{% url 'safari_list' %}" class="btn-contact btn-contact-web">
+            <i class="fa fa-compass"></i> Browse All Safaris
+        </a>
+    </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // WhatsApp links from company object are raw numbers — we already handle URL building in template
+    // This script just adds a subtle scroll-to-top for back link consistency
+    document.addEventListener('DOMContentLoaded', function() {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+    });
+</script>
+{% endblock %}

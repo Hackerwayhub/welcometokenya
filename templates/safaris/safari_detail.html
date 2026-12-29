@@ -1,0 +1,1889 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block og_tags %}
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="bnb.co.ke">
+  <meta property="og:title" content="{{ share_title }}">
+  <meta property="og:description" content="{{ share_description }}">
+  <meta property="og:url" content="{{ share_url }}">
+  <meta property="og:image" content="{{ share_image_url }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{ share_title }}">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ share_title }}">
+  <meta name="twitter:description" content="{{ share_description }}">
+  <meta name="twitter:image" content="{{ share_image_url }}">
+{% endblock %}
+
+{% block extra_head %}
+  <meta name="description" content="{{ meta_description }}">
+  <link rel="canonical" href="{{ share_url }}">
+{% endblock %}
+
+{% block content %}
+<style>
+/* ============================================
+   RESET & BASE
+   ============================================ */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body { overflow-x: clip; max-width: 100%; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+  line-height: 1.6;
+  color: #333;
+  background-color: #fff;
+}
+
+img, iframe, video { max-width: 100%; height: auto; display: block; }
+
+/* ============================================
+   FLOATING BACK PILL
+   ============================================ */
+.back-rail {
+  position: fixed; top: 14px; left: 16px;
+  z-index: 1050; display: flex; align-items: center;
+  pointer-events: none;
+}
+@media (min-width: 768px) { .back-rail { top: 16px; left: 20px; } }
+@media (max-width: 991px) { .back-rail { top: 12px; left: 12px; } }
+
+.back-pill {
+  pointer-events: auto;
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 42px; padding: 0 16px 0 12px;
+  border-radius: 100px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  color: #0F172A;
+  font-size: 13.5px; font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08),
+              0 8px 24px -12px rgba(15, 23, 42, 0.18);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+.back-pill i {
+  font-size: 13px; color: #8B6F2E;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+.back-pill:hover {
+  background: #ffffff;
+  border-color: rgba(139, 111, 46, 0.28);
+  color: #8B6F2E;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.10),
+              0 14px 30px -14px rgba(139, 111, 46, 0.35);
+}
+.back-pill:hover i { transform: translateX(-2px); color: #8B6F2E; }
+.back-pill .back-label { white-space: nowrap; }
+
+.safari-detail-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 64px 16px 16px;
+  width: 100%;
+  overflow-x: clip;
+}
+@media (max-width: 767px) { .safari-detail-container { padding: 62px 12px 16px; } }
+.safari-detail-container * { max-width: 100%; }
+
+.safari-detail-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 30px;
+  width: 100%;
+  max-width: 100%;
+}
+.safari-detail-grid > * { min-width: 0; }
+
+/* ============================================
+   SAFARI HEADER
+   ============================================ */
+.safari-header { margin-bottom: 20px; }
+.safari-header h1 {
+  font-size: clamp(1.35rem, 4vw, 2.25rem);
+  font-weight: 700; color: #222;
+  margin-bottom: 8px; line-height: 1.25;
+  letter-spacing: -0.02em; word-wrap: break-word;
+}
+.verified-badge { color: #34a853; font-size: 1rem; margin-left: 8px; }
+
+.safari-meta {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: 12px; color: #666; font-size: 0.9rem;
+  max-width: 100%;
+}
+.meta-item { display: flex; align-items: center; gap: 5px; }
+.location-icon { color: #8B6F2E; }
+
+/* ============================================
+   IMAGE GALLERY
+   ============================================ */
+.image-gallery-section { margin-bottom: 30px; }
+
+.main-image-container {
+  position: relative;
+  border-radius: 16px; overflow: hidden;
+  margin-bottom: 12px;
+  background-color: #e2e8f0;
+  width: 100%; max-width: 100%;
+  aspect-ratio: 16 / 10;
+}
+
+.main-image {
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: center;
+  cursor: pointer; display: block;
+  opacity: 0; transition: opacity 0.4s ease;
+}
+.main-image.loaded { opacity: 1; }
+
+.placeholder-image {
+  width: 100%; height: 100%;
+  background: linear-gradient(135deg, #8B6F2E 0%, #C9A961 100%);
+  display: flex; align-items: center; justify-content: center;
+  color: white;
+}
+.placeholder-image i { font-size: 3rem; }
+
+.safari-type-badge {
+  position: absolute; top: 16px; right: 16px;
+  background: rgba(139, 111, 46, 0.9);
+  color: white; padding: 8px 16px; border-radius: 20px;
+  font-weight: 600; font-size: 0.85rem;
+  backdrop-filter: blur(10px);
+}
+
+.thumbnail-container {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px; width: 100%;
+}
+.thumbnail-item {
+  aspect-ratio: 1 / 1;
+  border-radius: 10px; overflow: hidden;
+  cursor: pointer; border: 2px solid transparent;
+  transition: all 0.3s ease;
+  background-color: #e2e8f0;
+}
+.thumbnail-item.active,
+.thumbnail-item:hover { border-color: #8B6F2E; }
+.thumbnail-item img {
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: center;
+  opacity: 0; transition: opacity 0.4s ease;
+}
+.thumbnail-item img.loaded { opacity: 1; }
+
+/* ============================================
+   DETAIL SECTIONS
+   ============================================ */
+.detail-section { margin-bottom: 30px; }
+
+.section-title {
+  font-size: 1.3rem; font-weight: 600;
+  margin-bottom: 20px; color: #222;
+  border-bottom: 2px solid #f0f0f0;
+  padding-bottom: 10px;
+}
+
+.detail-items-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 20px; margin-bottom: 30px;
+}
+.detail-item { display: flex; align-items: center; gap: 12px; }
+
+.detail-icon {
+  background: #f8f9fa;
+  width: 48px; height: 48px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.detail-icon i { color: #8B6F2E; font-size: 1.2rem; }
+
+.detail-content h4 { font-weight: 600; color: #555; font-size: 0.9rem; margin-bottom: 4px; }
+.detail-content p { color: #222; font-size: 1.1rem; font-weight: 500; }
+
+.amenities-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 15px;
+}
+.amenity-item {
+  display: flex; align-items: flex-start;
+  gap: 10px; padding: 8px 0; word-break: break-word;
+}
+.amenity-item span { min-width: 0; }
+.amenity-item i {
+  font-size: 1.1rem; width: 24px; color: #8B6F2E; flex-shrink: 0;
+}
+
+.description-section { margin-bottom: 30px; }
+.description-content {
+  color: #555; line-height: 1.6; font-size: 1rem;
+  word-break: break-word;
+}
+
+/* ============================================
+   ITINERARY
+   ============================================ */
+.itinerary-list { display: flex; flex-direction: column; gap: 16px; }
+.itinerary-day {
+  display: flex; gap: 16px;
+  background: #fafafa; border: 1px solid #eee;
+  border-radius: 12px; padding: 16px;
+  border-left: 4px solid #8B6F2E;
+}
+.itinerary-day-number {
+  flex-shrink: 0; width: 48px; height: 48px;
+  border-radius: 50%; background: #8B6F2E;
+  color: #fff; display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 1.1rem;
+}
+.itinerary-day-content { flex: 1; min-width: 0; }
+.itinerary-day-title { font-weight: 700; color: #222; margin-bottom: 6px; font-size: 1.05rem; }
+.itinerary-day-desc { color: #555; font-size: 0.92rem; line-height: 1.55; margin-bottom: 8px; }
+.itinerary-day-meta {
+  display: flex; flex-wrap: wrap; gap: 12px;
+  font-size: 0.82rem; color: #777;
+}
+.itinerary-day-meta i { color: #8B6F2E; margin-right: 4px; }
+
+/* ============================================
+   RIGHT COLUMN
+   ============================================ */
+.right-column {
+  display: flex; flex-direction: column;
+  gap: 30px; min-width: 0;
+}
+
+.booking-card {
+  border: 1px solid #e0e0e0;
+  border-radius: 20px; padding: 24px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  width: 100%;
+}
+
+.price-section { margin-bottom: 25px; }
+.price-amount { font-size: 1.8rem; font-weight: 700; color: #8B6F2E; margin-bottom: 4px; }
+.price-period { color: #666; font-size: 0.95rem; }
+.price-sub { font-size: 0.85rem; color: #666; margin-top: 6px; }
+
+.booking-form { margin-bottom: 25px; display: flex; flex-direction: column; }
+.booking-form h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 15px; color: #222; }
+
+.btn {
+  display: flex; align-items: center; justify-content: center;
+  gap: 10px; padding: 16px;
+  border-radius: 10px; font-weight: 600;
+  text-decoration: none; text-align: center;
+  transition: all 0.3s ease; border: none;
+  cursor: pointer; font-size: 1rem;
+  width: 100%; margin-bottom: 12px;
+}
+.btn-primary { background-color: #8B6F2E; color: white; }
+.btn-primary:hover {
+  background-color: #6B531F;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(139, 111, 46, 0.3);
+}
+.btn-whatsapp { background-color: #25D366; color: white; }
+.btn-whatsapp:hover {
+  background-color: #128C7E;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3);
+}
+.btn-call { background-color: #007bff; color: white; }
+.btn-call:hover {
+  background-color: #0056b3;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+}
+
+.btn-review {
+  background-color: #8B6F2E; color: white;
+  padding: 12px 30px; border-radius: 25px;
+  font-weight: 600; cursor: pointer;
+  transition: all 0.3s ease; border: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 8px; text-decoration: none;
+}
+.btn-review:hover { background-color: #6B531F; transform: translateY(-2px); }
+
+.secure-booking {
+  color: #666; font-size: 0.9rem; text-align: center;
+  padding: 12px; background: #f8f9fa;
+  border-radius: 8px; margin-top: 15px;
+}
+.secure-booking i { color: #28a745; margin-right: 8px; }
+
+/* ============================================
+   REVIEWS
+   ============================================ */
+.reviews-section {
+  margin-top: 50px; padding-top: 30px;
+  border-top: 1px solid #e0e0e0;
+}
+.reviews-grid {
+  display: grid; grid-template-columns: 1fr;
+  gap: 20px; margin-bottom: 30px;
+}
+.review-card { background: #f8f9fa; padding: 20px; border-radius: 10px; }
+.review-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.review-avatar {
+  width: 40px; height: 40px; background: #8B6F2E;
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  color: white; font-weight: 600; font-size: 0.9rem;
+}
+.review-info h4 { font-weight: 600; font-size: 1rem; margin-bottom: 4px; }
+.review-date { color: #666; font-size: 0.85rem; }
+.review-stars { color: #ffc107; margin-bottom: 10px; font-size: 0.95rem; }
+.review-content { color: #555; line-height: 1.5; font-size: 0.95rem; }
+
+/* ============================================
+   NOT FOUND
+   ============================================ */
+.not-found-container { text-align: center; padding: 60px 20px; }
+.not-found-icon { font-size: 4rem; color: #e0e0e0; margin-bottom: 20px; }
+.not-found-title { font-size: 1.8rem; font-weight: 600; margin-bottom: 15px; color: #333; }
+.not-found-message {
+  color: #666; margin-bottom: 30px;
+  max-width: 500px; margin-left: auto; margin-right: auto;
+  line-height: 1.6;
+}
+
+/* ============================================
+   AMENITIES HORIZONTAL LAYOUT
+   ============================================ */
+.amenities-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 18px 24px; margin-top: 10px;
+}
+.amenity-group {
+  background: #fafafa; border: 1px solid #eee;
+  border-radius: 12px; padding: 14px 16px; min-width: 0;
+}
+.amenity-group-title {
+  font-size: 0.95rem; font-weight: 700; color: #444;
+  margin-bottom: 10px; padding-bottom: 6px;
+  border-bottom: 1px solid #e5e5e5;
+  letter-spacing: 0.01em;
+}
+.amenities-row { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.amenities-row .amenity-item {
+  display: flex; align-items: center; gap: 7px;
+  padding: 4px 0; font-size: 0.9rem; color: #333;
+  white-space: nowrap;
+}
+.amenities-row .amenity-item i {
+  color: #8B6F2E; font-size: 0.95rem;
+  width: 18px; text-align: center; flex-shrink: 0;
+}
+@media (max-width: 480px) {
+  .amenities-columns { grid-template-columns: 1fr; }
+  .amenities-row .amenity-item { white-space: normal; }
+}
+
+/* ============================================
+   MOBILE STICKY BOOKING BAR
+   ============================================ */
+.mobile-booking-bar { display: none; }
+
+@media (max-width: 1023px) {
+  .mobile-booking-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; position: fixed; left: 0; right: 0; bottom: 0;
+    z-index: 900; padding: 12px 16px;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
+  }
+  body { padding-bottom: 90px; }
+  .right-column .booking-card { display: none; }
+  .right-column { display: none; }
+}
+
+.mobile-booking-price {
+  display: flex; flex-direction: column;
+  line-height: 1.2; min-width: 0; flex-shrink: 0;
+}
+.mb-price { font-size: 1rem; font-weight: 700; color: #222; white-space: nowrap; }
+.mb-period { font-size: 0.72rem; color: #777; margin-top: 1px; }
+
+.mobile-booking-actions {
+  display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+}
+.mb-icon-btn {
+  width: 42px; height: 42px; min-width: 42px;
+  border-radius: 50%; border: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 1rem; line-height: 1; cursor: pointer;
+  text-decoration: none; padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+.mb-icon-btn.share-btn { background: #f2f4f7; color: #4b5563; }
+.mb-icon-btn.share-btn:hover,
+.mb-icon-btn.share-btn:active { background: #e6e9ee; color: #111827; }
+.mb-icon-btn.mb-whatsapp { background: #25D366; color: #ffffff; }
+.mb-icon-btn.mb-whatsapp:hover,
+.mb-icon-btn.mb-whatsapp:active { background: #1da851; }
+
+.mb-book-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 7px; height: 42px; padding: 0 20px;
+  border-radius: 100px; background: #8B6F2E; color: #ffffff;
+  text-decoration: none; font-size: 0.88rem; font-weight: 600;
+  font-family: 'Poppins', 'Inter', sans-serif;
+  letter-spacing: 0.01em; white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  border: none; cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+.mb-book-btn i { font-size: 0.9rem; }
+.mb-book-btn:hover,
+.mb-book-btn:active { background: #6B531F; transform: translateY(-1px); }
+
+@media (max-width: 380px) {
+  .mb-icon-btn { width: 38px; height: 38px; min-width: 38px; font-size: 0.9rem; }
+  .mb-book-btn { height: 38px; padding: 0 14px; font-size: 0.8rem; gap: 5px; }
+  .mb-price { font-size: 0.9rem; }
+  .mb-period { font-size: 0.68rem; }
+  .mobile-booking-bar {
+    padding: 10px 12px;
+    padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 1023px) {
+  #bnbkeFab, #bnbkeOptions { display: none !important; }
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media (min-width: 768px) {
+  .safari-detail-container { padding: 68px 20px 20px; }
+  .detail-items-grid { grid-template-columns: repeat(2, 1fr); }
+  .amenities-grid { grid-template-columns: repeat(2, 1fr); }
+  .reviews-grid { grid-template-columns: repeat(2, 1fr); }
+  .btn { width: auto; padding: 16px 32px; }
+}
+
+@media (min-width: 1024px) {
+  .safari-detail-grid {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 40px;
+  }
+  .booking-card {
+    position: sticky; top: 84px;
+    max-height: calc(100vh - 100px);
+    overflow-y: auto;
+  }
+}
+
+@media (min-width: 1200px) {
+  .safari-detail-container { padding: 68px 20px 30px; }
+}
+
+@media (max-width: 480px) {
+  .safari-detail-container { padding: 62px 12px 12px; }
+  .safari-meta { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .thumbnail-container { grid-template-columns: repeat(2, 1fr); }
+  .safari-type-badge { top: 12px; right: 12px; font-size: 0.8rem; padding: 6px 12px; }
+  .detail-items-grid { grid-template-columns: 1fr; gap: 16px; }
+  .amenities-grid { grid-template-columns: 1fr; }
+  .booking-card { padding: 20px; }
+  .section-title { font-size: 1.2rem; }
+  .btn { padding: 14px; font-size: 0.95rem; }
+  .reviews-grid { grid-template-columns: 1fr; }
+  .itinerary-day { flex-direction: column; }
+  .itinerary-day-number { width: 40px; height: 40px; font-size: 1rem; }
+}
+
+@media (min-width: 481px) and (max-width: 767px) {
+  .safari-detail-container { padding: 62px 16px 16px; }
+  .thumbnail-container { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .btn:hover, .thumbnail-item:hover { transform: none; }
+  .btn-primary:hover { background-color: #8B6F2E; }
+  .btn-whatsapp:hover { background-color: #25D366; }
+  .btn-call:hover { background-color: #007bff; }
+  .btn, .thumbnail-item { min-height: 44px; }
+  .detail-icon { min-width: 44px; min-height: 44px; }
+}
+
+@media print {
+  .booking-card, .btn, .reviews-actions, .back-rail, .mobile-booking-bar { display: none !important; }
+  .safari-detail-container { padding: 0; }
+  body { padding-bottom: 0 !important; }
+}
+
+/* ============================================================
+   PROGRESSIVE BOOKING SHEET — safari accent
+   ============================================================ */
+:root {
+  --sheet-glass: rgba(255,255,255,0.97);
+  --sheet-border: rgba(15,23,42,0.08);
+  --sheet-text: #0F172A;
+  --sheet-muted: #64748B;
+  --sheet-accent: #8B6F2E;
+  --sheet-accent-hover: #6B531F;
+  --sheet-safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.sheet-backdrop {
+  position: fixed; inset: 0;
+  background: rgba(15,23,42,0.5);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: 9998;
+  opacity: 0; pointer-events: none;
+  transition: opacity .35s ease;
+}
+.sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+
+.booking-sheet {
+  position: fixed; z-index: 9999;
+  left: 50%; bottom: 0;
+  transform: translate(-50%, 100%);
+  width: min(720px, 100%);
+  max-height: 92vh;
+  max-height: 92dvh;
+  background: var(--sheet-glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -20px 60px rgba(0,0,0,0.3);
+  border: 1px solid var(--sheet-border);
+  border-bottom: none;
+  display: flex; flex-direction: column;
+  min-height: 0;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: transform .45s cubic-bezier(.4,0,.2,1),
+              opacity .25s ease,
+              visibility 0s linear .45s;
+  overflow: hidden;
+}
+.booking-sheet.open {
+  transform: translate(-50%, 0);
+  opacity: 1; visibility: visible; pointer-events: auto;
+  transition: transform .45s cubic-bezier(.4,0,.2,1),
+              opacity .25s ease,
+              visibility 0s;
+}
+.booking-sheet:not(.open) {
+  pointer-events: none; visibility: hidden; opacity: 0;
+}
+
+@media (min-width: 900px) {
+  .booking-sheet {
+    top: 50%; bottom: auto;
+    transform: translate(-50%, -50%) scale(.96);
+    border-radius: 24px;
+    border-bottom: 1px solid var(--sheet-border);
+    max-height: 88vh;
+    max-height: 88dvh;
+  }
+  .booking-sheet.open { transform: translate(-50%, -50%) scale(1); }
+}
+
+.sheet-handle {
+  width: 44px; height: 5px; border-radius: 99px;
+  background: rgba(15,23,42,0.25);
+  margin: 10px auto 0;
+  flex-shrink: 0;
+}
+@media (min-width: 900px) { .sheet-handle { display: none; } }
+
+.sheet-header {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 1rem 1.4rem .6rem; flex-shrink: 0;
+}
+.sheet-title {
+  font-size: 1.1rem; font-weight: 700; margin: 0;
+  color: var(--sheet-text);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  min-width: 0;
+}
+.sheet-close {
+  background: rgba(15,23,42,0.06);
+  border: 1px solid var(--sheet-border);
+  width: 34px; height: 34px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--sheet-muted);
+  font-size: 20px; padding: 0; flex-shrink: 0;
+  transition: all .25s ease;
+}
+.sheet-close:hover {
+  background: rgba(15,23,42,0.12);
+  color: var(--sheet-text);
+  transform: rotate(90deg);
+}
+
+.step-progress { padding: .6rem 1.4rem .4rem; flex-shrink: 0; }
+.step-bar {
+  height: 6px; border-radius: 99px;
+  background: rgba(15,23,42,0.08);
+  overflow: hidden;
+}
+.step-bar-fill {
+  height: 100%; width: 33.33%; border-radius: 99px;
+  background: linear-gradient(135deg, #8B6F2E, #6B531F);
+  transition: width .45s cubic-bezier(.4,0,.2,1);
+}
+.step-dots {
+  display: flex; justify-content: space-between;
+  margin-top: 8px; font-size: .78rem;
+}
+.step-dot {
+  display: flex; align-items: center; gap: 6px;
+  color: var(--sheet-muted); font-weight: 600;
+  white-space: nowrap;
+}
+.step-dot .num {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: rgba(15,23,42,0.06);
+  border: 1px solid var(--sheet-border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: .7rem; color: var(--sheet-muted); flex-shrink: 0;
+}
+.step-dot.active { color: var(--sheet-text); }
+.step-dot.active .num {
+  background: var(--sheet-text); color: #fff; border-color: transparent;
+}
+.step-dot.done .num {
+  background: #48bb78; color: #fff; border-color: transparent;
+}
+.step-dot.done { color: #48bb78; }
+
+.sheet-body {
+  padding: 1rem 1.4rem 1.2rem;
+  overflow-y: auto; overflow-x: hidden;
+  flex: 1 1 auto; min-height: 0;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+.step { display: none; animation: stepIn .35s ease-out; }
+.step.active { display: block; }
+@keyframes stepIn {
+  from { opacity: 0; transform: translateX(16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.sheet-footer {
+  display: flex; gap: 12px;
+  padding: .9rem 1.4rem;
+  padding-bottom: calc(.9rem + var(--sheet-safe-bottom));
+  border-top: 1px solid var(--sheet-border);
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  flex-shrink: 0;
+  box-shadow: 0 -4px 12px rgba(15,23,42,0.04);
+}
+.sheet-footer .btn {
+  margin: 0; padding: .95rem 1rem;
+  font-size: 1rem; font-weight: 700;
+  min-height: 52px; border-radius: 14px;
+  flex: 1 1 0;
+}
+.sheet-footer .btn-sheet-primary {
+  background-color: #8B6F2E !important;
+  color: #ffffff !important;
+  border: 2px solid #8B6F2E !important;
+  box-shadow: 0 6px 18px rgba(139, 111, 46, 0.35),
+              0 2px 6px rgba(139, 111, 46, 0.25) !important;
+}
+.sheet-footer .btn-sheet-primary:hover {
+  background-color: #6B531F !important;
+  border-color: #6B531F !important;
+  transform: translateY(-2px);
+}
+.sheet-footer .btn-sheet-primary:disabled {
+  opacity: 0.85; cursor: wait;
+}
+.sheet-footer .btn-sheet-primary i { color: #fff !important; }
+
+.sheet-footer .btn-ghost {
+  background-color: rgba(15,23,42,0.06);
+  color: #475569;
+  border: 1.5px solid rgba(15,23,42,0.12);
+  font-weight: 600; font-size: .95rem;
+  box-shadow: none; flex: 0 1 auto; min-width: 100px;
+}
+.sheet-footer .btn-ghost:hover {
+  background-color: rgba(15,23,42,0.1);
+  color: #0F172A;
+  border-color: rgba(15,23,42,0.18);
+  transform: none; box-shadow: none;
+}
+
+.booking-sheet .form-group { margin-bottom: 1rem; }
+.booking-sheet .form-label {
+  display: block; margin-bottom: .5rem;
+  font-weight: 600; color: var(--sheet-text); font-size: .92rem;
+}
+.booking-sheet .form-control {
+  width: 100%; padding: .85rem .95rem;
+  background: #fff; border: 1px solid var(--sheet-border);
+  border-radius: 12px; font-size: 1rem;
+  color: var(--sheet-text);
+  box-sizing: border-box;
+  min-height: 48px;
+  transition: all .25s ease;
+}
+.booking-sheet .form-control:focus {
+  outline: none;
+  border-color: rgba(139,111,46,0.4);
+  box-shadow: 0 0 0 3px rgba(139,111,46,0.08);
+}
+.booking-sheet .booking-form-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+}
+@media (max-width: 520px) {
+  .booking-sheet .booking-form-grid { grid-template-columns: 1fr; gap: .8rem; }
+}
+
+.booking-sheet .booking-summary {
+  background: rgba(15,23,42,0.04);
+  border: 1px solid var(--sheet-border);
+  border-radius: 14px; padding: .9rem 1rem; margin-top: .8rem;
+}
+.booking-sheet .booking-summary h3 {
+  font-size: .95rem; margin: 0 0 .5rem; color: var(--sheet-text);
+}
+.booking-sheet .summary-item {
+  display: flex; justify-content: space-between; gap: 10px;
+  padding: .4rem 0; font-size: .9rem;
+  color: var(--sheet-muted);
+  border-bottom: 1px solid var(--sheet-border);
+}
+.booking-sheet .summary-item:last-child { border-bottom: none; }
+.booking-sheet .total-price {
+  color: var(--sheet-text); font-weight: 700; font-size: 1.15rem;
+}
+
+.review-list { list-style: none; padding: 0; margin: 0; }
+.review-list li {
+  display: flex; justify-content: space-between; gap: 12px;
+  padding: .65rem 0;
+  border-bottom: 1px solid var(--sheet-border);
+  font-size: .92rem; color: var(--sheet-muted);
+}
+.review-list li:last-child { border-bottom: none; }
+.review-list .label { color: var(--sheet-muted); flex-shrink: 0; }
+.review-list .value {
+  color: var(--sheet-text); font-weight: 600;
+  text-align: right; word-break: break-word;
+}
+
+.booking-sheet .error-message {
+  color: #e53e3e; font-size: .85rem; margin-top: .4rem;
+  padding: .45rem .8rem;
+  background: rgba(229,62,62,0.06);
+  border-radius: 8px;
+  border-left: 3px solid #e53e3e;
+}
+
+body.sheet-open { overflow: hidden; }
+
+@media (max-width: 480px) {
+  .sheet-header { padding: .9rem 1rem .5rem; }
+  .sheet-title { font-size: 1rem; }
+  .step-progress { padding: .5rem 1rem .3rem; }
+  .step-dots { font-size: .72rem; }
+  .step-dot .num { width: 20px; height: 20px; font-size: .65rem; }
+  .sheet-body { padding: .8rem 1rem 1rem; }
+  .sheet-footer {
+    padding: .85rem 1rem;
+    padding-bottom: calc(.85rem + var(--sheet-safe-bottom));
+    gap: 10px;
+  }
+  .sheet-footer .btn {
+    min-height: 50px; font-size: .95rem;
+    padding: .85rem .75rem;
+  }
+  .sheet-footer .btn-ghost { min-width: 88px; }
+}
+
+@media (max-height: 640px) {
+  .booking-sheet { max-height: 96vh; max-height: 96dvh; }
+  .step-progress { padding-top: .4rem; padding-bottom: .2rem; }
+  .sheet-body { padding-top: .6rem; padding-bottom: .6rem; }
+}
+
+.booking-sheet form {
+  display: flex; flex-direction: column;
+  flex: 1 1 auto; min-height: 0; overflow: hidden;
+}
+.booking-sheet .sheet-body {
+  flex: 1 1 auto; min-height: 0;
+  overflow-y: auto; overflow-x: hidden;
+}
+.booking-sheet .sheet-footer { flex: 0 0 auto; flex-shrink: 0; }
+</style>
+
+<!-- ============================================
+     FLOATING BACK PILL
+     ============================================ -->
+<div class="back-rail">
+  <a href="{% url 'safari_list' %}"
+     class="back-pill"
+     id="backPill"
+     aria-label="Back to all safaris">
+    <i class="fa fa-arrow-left" aria-hidden="true"></i>
+    <span class="back-label"></span>
+  </a>
+</div>
+
+{% if messages %}
+<div class="messages-container" style="margin-bottom: 20px;">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }}" style="
+        padding: 15px 20px; border-radius: 10px; margin-bottom: 10px;
+        {% if message.tags == 'success' %}background: #d4edda; color: #155724; border-left: 4px solid #28a745;{% endif %}
+        {% if message.tags == 'error' %}background: #f8d7da; color: #721c24; border-left: 4px solid #dc3545;{% endif %}
+        {% if message.tags == 'warning' %}background: #fff3cd; color: #856404; border-left: 4px solid #ffc107;{% endif %}
+        {% if message.tags == 'info' %}background: #d1ecf1; color: #0c5460; border-left: 4px solid #17a2b8;{% endif %}
+    ">
+        <i class="fa fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-circle{% elif message.tags == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %}"></i>
+        {{ message }}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="safari-detail-container">
+
+  {% if safari %}
+
+  <!-- ============================================
+       MOBILE STICKY BOOKING BAR
+       ============================================ -->
+  <div class="mobile-booking-bar" role="region" aria-label="Quick booking">
+
+    <div class="mobile-booking-price">
+      {% if safari.price_per_person %}
+        <span class="mb-price">KSh {{ safari.price_per_person|floatformat:0 }}</span>
+        <span class="mb-period">/ person</span>
+      {% else %}
+        <span class="mb-price">Price on request</span>
+      {% endif %}
+    </div>
+
+    <div class="mobile-booking-actions">
+      <button type="button" class="share-btn mb-icon-btn"
+              data-url="{% url 'safari_detail' safari.slug %}"
+              data-title="{{ safari.title }}"
+              data-image="{% if safari.main_image %}{{ safari.main_image.url }}{% endif %}"
+              data-description="{{ safari.get_safari_type_display }} in {{ safari.get_destination_display }}"
+              aria-label="Share this safari"
+              title="Share this safari">
+        <i class="fa fa-share-alt" aria-hidden="true"></i>
+      </button>
+
+      <a href="{{ safari.admin_whatsapp_link }}" target="_blank"
+         class="mb-icon-btn mb-whatsapp"
+         aria-label="Chat on WhatsApp"
+         title="Chat on WhatsApp">
+        <i class="fab fa-whatsapp" aria-hidden="true"></i>
+      </a>
+
+      <button type="button"
+              class="mb-book-btn js-open-sheet"
+              title="Book this safari">
+        <i class="fa fa-calendar" aria-hidden="true"></i>
+        <span>Book Now</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="safari-detail-grid">
+
+    <!-- LEFT COLUMN -->
+    <div class="left-column">
+
+      <!-- Title & Meta -->
+      <div style="margin-bottom: 20px;">
+        <h1 class="safari-header">
+          {{ safari.title }}
+          {% if safari.is_verified %}
+          <span style="color: #34a853; font-size: 1.2rem;" title="Verified safari">
+            <i class="fa fa-check-circle" aria-hidden="true"></i>
+          </span>
+          {% endif %}
+        </h1>
+
+        <div class="safari-meta">
+          <span class="meta-item" style="word-break: break-word; max-width: 100%;">
+            <i class="fa fa-map-marker" style="color: #8B6F2E;" aria-hidden="true"></i>
+            {{ safari.get_destination_display }}{% if safari.specific_location %} · {{ safari.specific_location }}{% endif %}
+          </span>
+          <span class="meta-item">
+            <i class="fa fa-clock" aria-hidden="true"></i>
+            {{ safari.get_duration_display }}
+          </span>
+          <span class="meta-item">
+            <i class="fa fa-users" aria-hidden="true"></i>
+            {{ safari.get_group_type_display }}
+          </span>
+          <span class="meta-item">
+            <i class="fa fa-hiking" aria-hidden="true"></i>
+            {{ safari.get_difficulty_display }}
+          </span>
+          {% if safari.company_name %}
+          <span class="meta-item">
+            <i class="fa fa-building" aria-hidden="true"></i>
+            {{ safari.company_name }}
+          </span>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Image Gallery -->
+      <div class="image-gallery-section">
+        <div class="main-image-container">
+          {% if safari.main_image %}
+          <img id="mainImage"
+               src="{{ safari.main_image.url }}"
+               alt="{{ safari.title }}"
+               class="main-image"
+               onload="this.classList.add('loaded');">
+          {% else %}
+          <div class="placeholder-image">
+            <i class="fa fa-binoculars" aria-hidden="true"></i>
+          </div>
+          {% endif %}
+          <div class="safari-type-badge">
+            {{ safari.get_safari_type_display }}
+          </div>
+        </div>
+
+        {% if safari.all_images|length > 1 %}
+        <div class="thumbnail-container">
+          {% for image in safari.all_images %}
+          <div class="thumbnail-item" onclick="changeMainImage('{{ image.url }}', this)">
+            <img src="{{ image.url }}"
+                 alt="Thumbnail {{ forloop.counter }}"
+                 loading="lazy"
+                 onload="this.classList.add('loaded');">
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Key Info Grid -->
+      <div class="detail-items-grid">
+        <div class="detail-item">
+          <div class="detail-icon"><i class="fa fa-calendar-days" aria-hidden="true"></i></div>
+          <div class="detail-content">
+            <h4>Duration</h4>
+            <p>{{ safari.duration_days }} days / {{ safari.duration_nights }} nights</p>
+          </div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-icon"><i class="fa fa-users" aria-hidden="true"></i></div>
+          <div class="detail-content">
+            <h4>Group Size</h4>
+            <p>{{ safari.min_guests }}–{{ safari.max_guests }} guests</p>
+          </div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-icon"><i class="fa fa-child" aria-hidden="true"></i></div>
+          <div class="detail-content">
+            <h4>Minimum Age</h4>
+            <p>{{ safari.min_age }}+ years</p>
+          </div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-icon"><i class="fa fa-bed" aria-hidden="true"></i></div>
+          <div class="detail-content">
+            <h4>Accommodation</h4>
+            <p>{{ safari.get_accommodation_type_display|default:"—" }}</p>
+          </div>
+        </div>
+        {% if safari.departure_days %}
+        <div class="detail-item">
+          <div class="detail-icon"><i class="fa fa-calendar-day" aria-hidden="true"></i></div>
+          <div class="detail-content">
+            <h4>Departure Days</h4>
+            <p>{{ safari.departure_days }}</p>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Inclusions -->
+      {% if safari.includes_park_fees or safari.includes_accommodation or safari.includes_meals or safari.includes_transport or safari.includes_guide or safari.includes_flights or safari.includes_airport_transfer %}
+      <div class="property-details-section" style="margin-bottom: 30px;">
+        <h3 class="section-title" style="font-size: 1.2rem; margin-top: 20px;">What's Included</h3>
+
+        <div class="amenities-columns">
+          <div class="amenity-group">
+            <h4 class="amenity-group-title">Standard Inclusions</h4>
+            <div class="amenities-row">
+              {% if safari.includes_park_fees %}<div class="amenity-item"><i class="fa fa-ticket" aria-hidden="true"></i><span>Park Fees</span></div>{% endif %}
+              {% if safari.includes_accommodation %}<div class="amenity-item"><i class="fa fa-bed" aria-hidden="true"></i><span>Accommodation</span></div>{% endif %}
+              {% if safari.includes_meals %}<div class="amenity-item"><i class="fa fa-utensils" aria-hidden="true"></i><span>Meals</span></div>{% endif %}
+              {% if safari.includes_transport %}<div class="amenity-item"><i class="fa fa-jeep" aria-hidden="true"></i><span>4x4 Safari Vehicle</span></div>{% endif %}
+              {% if safari.includes_guide %}<div class="amenity-item"><i class="fa fa-user-tie" aria-hidden="true"></i><span>Professional Guide</span></div>{% endif %}
+              {% if safari.includes_flights %}<div class="amenity-item"><i class="fa fa-plane" aria-hidden="true"></i><span>Domestic Flights</span></div>{% endif %}
+              {% if safari.includes_airport_transfer %}<div class="amenity-item"><i class="fa fa-car-side" aria-hidden="true"></i><span>Airport Transfer</span></div>{% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Price Includes / Excludes -->
+      {% if safari.price_includes or safari.price_excludes %}
+      <div class="property-details-section" style="margin-bottom: 30px;">
+        <h3 class="section-title" style="font-size: 1.2rem; margin-top: 20px;">Detailed Inclusions &amp; Exclusions</h3>
+
+        <div class="amenities-columns">
+          {% if safari.price_includes %}
+          <div class="amenity-group">
+            <h4 class="amenity-group-title">What's Included</h4>
+            <p style="color:#555;font-size:0.92rem;line-height:1.6;white-space:pre-line;">{{ safari.price_includes }}</p>
+          </div>
+          {% endif %}
+          {% if safari.price_excludes %}
+          <div class="amenity-group">
+            <h4 class="amenity-group-title">What's Excluded</h4>
+            <p style="color:#555;font-size:0.92rem;line-height:1.6;white-space:pre-line;">{{ safari.price_excludes }}</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Itinerary -->
+      {% if itinerary_days or safari.itinerary_summary %}
+      <div class="detail-section">
+        <h3 class="section-title">Itinerary</h3>
+
+        {% if itinerary_days %}
+        <div class="itinerary-list">
+          {% for day in itinerary_days %}
+          <div class="itinerary-day">
+            <div class="itinerary-day-number">{{ day.day_number }}</div>
+            <div class="itinerary-day-content">
+              <div class="itinerary-day-title">{{ day.title }}</div>
+              {% if day.description %}<div class="itinerary-day-desc">{{ day.description|linebreaks }}</div>{% endif %}
+              <div class="itinerary-day-meta">
+                {% if day.accommodation %}<span><i class="fa fa-bed"></i> {{ day.accommodation }}</span>{% endif %}
+                {% if day.meals_included %}<span><i class="fa fa-utensils"></i> {{ day.meals_included }}</span>{% endif %}
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% elif safari.itinerary_summary %}
+        <div class="description-content">{{ safari.itinerary_summary|linebreaks }}</div>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      <!-- Description -->
+      <div class="description-section">
+        <h2 class="section-title">Description</h2>
+        <div class="description-content">
+          {% if safari.description %}
+            {{ safari.description|linebreaks }}
+          {% else %}
+            <p>Experience the best of {{ safari.get_destination_display }} with this {{ safari.get_safari_type_display|lower }} safari.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Virtual Tour / Media -->
+      {% if safari.virtual_tour_url or safari.youtube_video_id %}
+      <div class="detail-section">
+        <h3 class="section-title">Media</h3>
+        <div class="amenities-row" style="flex-wrap: wrap;">
+          {% if safari.virtual_tour_url %}
+            <a href="{{ safari.virtual_tour_url }}" target="_blank" class="amenity-item" style="text-decoration: none; color: #6f42c1;">
+              <i class="fa fa-vr-cardboard" aria-hidden="true"></i><span>3D Virtual Tour</span>
+            </a>
+          {% endif %}
+          {% if safari.youtube_video_id %}
+            <a href="https://www.youtube.com/watch?v={{ safari.youtube_video_id }}" target="_blank" class="amenity-item" style="text-decoration: none; color: #ff0000;">
+              <i class="fa fa-youtube" aria-hidden="true"></i><span>Watch Video</span>
+            </a>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Map -->
+      {% if safari.latitude and safari.longitude %}
+      <div class="detail-section">
+        <h3 class="section-title">Location</h3>
+        <div style="border-radius:12px;overflow:hidden;border:1px solid #e0e0e0;">
+          <iframe width="100%" height="320" style="border:0;display:block;"
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade"
+                  src="https://www.google.com/maps?q={{ safari.latitude }},{{ safari.longitude }}&output=embed">
+          </iframe>
+        </div>
+      </div>
+      {% endif %}
+
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="right-column">
+
+      <!-- Booking Card -->
+      <div class="booking-card">
+
+        <div class="price-section">
+          <div class="price-amount">
+            {% if safari.price_per_person %}
+              KSh {{ safari.price_per_person|floatformat:0 }}
+            {% else %}
+              Price on request
+            {% endif %}
+          </div>
+          <div class="price-period">per person</div>
+
+          {% if safari.price_child %}
+          <div class="price-sub">
+            <i class="fa fa-child" aria-hidden="true"></i>
+            Child: KSh {{ safari.price_child|floatformat:0 }}
+          </div>
+          {% endif %}
+
+          {% if safari.single_supplement %}
+          <div class="price-sub">
+            <i class="fa fa-user" aria-hidden="true"></i>
+            Single supplement: KSh {{ safari.single_supplement|floatformat:0 }}
+          </div>
+          {% endif %}
+
+          {% if safari.deposit_required %}
+          <div class="price-sub">
+            <i class="fa fa-hand-holding-usd" aria-hidden="true"></i>
+            Deposit: KSh {{ safari.deposit_required|floatformat:0 }}
+          </div>
+          {% endif %}
+        </div>
+
+        <div class="booking-form">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px;">
+            <h3 style="font-size: 1.1rem; font-weight: 600; margin: 0; color: #222;">Book this safari</h3>
+
+            <button type="button" class="share-btn"
+                    data-url="{% url 'safari_detail' safari.slug %}"
+                    data-title="{{ safari.title }}"
+                    data-image="{% if safari.main_image %}{{ safari.main_image.url }}{% endif %}"
+                    data-description="{{ safari.get_safari_type_display }} in {{ safari.get_destination_display }}"
+                    aria-label="Share this safari"
+                    style="
+                        width: 44px; height: 44px; border-radius: 50%;
+                        background: rgba(255, 255, 255, 0.2);
+                        backdrop-filter: blur(8px);
+                        border: 1px solid rgba(255, 255, 255, 0.3);
+                        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+                        color: #333; font-size: 1.2rem;
+                        display: inline-flex; align-items: center; justify-content: center;
+                        transition: all 0.3s ease; cursor: pointer;
+                        flex-shrink: 0; padding: 0;
+                    ">
+              <i class="fa fa-share-alt" aria-hidden="true" style="color: #555;"></i>
+            </button>
+          </div>
+
+          <button type="button" class="btn btn-primary js-open-sheet">
+            <i class="fa fa-calendar" aria-hidden="true"></i> Book Now
+          </button>
+
+          <a href="{{ safari.admin_whatsapp_link }}" target="_blank" class="btn btn-whatsapp">
+            <i class="fab fa-whatsapp" aria-hidden="true"></i> Chat via WhatsApp
+          </a>
+        </div>
+
+        <div class="seller-contact-section" style="border-top:1px solid #e0e0e0;padding-top:20px;">
+          <a href="tel:{{ safari.admin_contact }}" class="btn btn-call" style="border-radius: 20px;">
+            <i class="fa fa-phone" aria-hidden="true"></i> Call Now
+          </a>
+          <div class="secure-booking">
+            <i class="fa fa-shield-alt" aria-hidden="true"></i> Secure booking with quick response
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Reviews -->
+  {% if reviews %}
+  <div class="reviews-section">
+    <h3 class="section-title">Reviews ({{ total_reviews }})</h3>
+    <div class="reviews-grid">
+      {% for review in reviews %}
+      <div class="review-card">
+        <div class="review-header">
+          <div class="review-avatar">{{ review.user.username|first|upper }}</div>
+          <div class="review-info">
+            <h4>{{ review.user.username }}</h4>
+            <div class="review-date">{{ review.created_at|date:"M d, Y" }}</div>
+          </div>
+        </div>
+        <div class="review-stars">
+          {% for i in "12345"|make_list %}
+            {% if forloop.counter <= review.rating %}<i class="fa fa-star" aria-hidden="true"></i>{% endif %}
+          {% endfor %}
+        </div>
+        {% if review.title %}<p style="font-weight:600;color:#222;margin-bottom:6px;">{{ review.title }}</p>{% endif %}
+        {% if review.comment %}<p class="review-content">{{ review.comment }}</p>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Related Safaris -->
+  {% if related_safaris %}
+  <div class="reviews-section">
+    <h3 class="section-title">Similar Safaris</h3>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;">
+      {% for rel in related_safaris %}
+      <a href="{% url 'safari_detail' rel.slug %}" style="text-decoration:none;color:inherit;background:#f8f9fa;border-radius:12px;padding:16px;border:1px solid #e0e0e0;transition:transform .2s ease;">
+        <h4 style="font-size:1rem;font-weight:700;color:#222;margin-bottom:4px;">{{ rel.title|truncatechars:50 }}</h4>
+        <p style="font-size:0.85rem;color:#666;margin-bottom:8px;">
+          <i class="fa fa-map-marker" style="color:#8B6F2E;"></i>
+          {{ rel.get_destination_display }}
+        </p>
+        <p style="font-size:0.95rem;font-weight:700;color:#8B6F2E;">
+          KSh {{ rel.price_per_person|floatformat:0 }}<small style="color:#666;font-weight:500;"> /person</small>
+        </p>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% else %}
+  <!-- Not Found -->
+  <div class="not-found-container">
+    <div class="not-found-icon">
+      <i class="fa fa-binoculars" aria-hidden="true"></i>
+    </div>
+    <h2 class="not-found-title">Safari Not Found</h2>
+    <p class="not-found-message">
+      The safari you're looking for is no longer available or may have been removed.
+    </p>
+    <a href="{% url 'safari_list' %}" class="btn-review">
+      Browse Available Safaris
+    </a>
+  </div>
+  {% endif %}
+
+  {% if safari %}
+  <!-- ============================================================
+       PROGRESSIVE BOOKING SHEET — SAFARI
+       ============================================================ -->
+  <div class="sheet-backdrop" id="sheetBackdrop"></div>
+
+  <aside class="booking-sheet" id="bookingSheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-handle"></div>
+
+    <div class="sheet-header">
+      <h2 class="sheet-title" id="sheetTitle">Book {{ safari.title|truncatechars:30 }}</h2>
+      <button type="button" class="sheet-close" id="sheetClose" aria-label="Close">×</button>
+    </div>
+
+    <div class="step-progress">
+      <div class="step-bar"><div class="step-bar-fill" id="stepBarFill"></div></div>
+      <div class="step-dots">
+        <div class="step-dot active" data-step="1"><span class="num">1</span> Travel</div>
+        <div class="step-dot" data-step="2"><span class="num">2</span> Contact</div>
+        <div class="step-dot" data-step="3"><span class="num">3</span> Review</div>
+      </div>
+    </div>
+
+    <form method="post" id="bookingForm" novalidate>
+      {% csrf_token %}
+
+      <div class="sheet-body">
+
+        {% if booking_form.errors %}
+        <div class="error-message" style="margin-bottom:1rem;">
+          Please fix the highlighted fields below.
+        </div>
+        {% endif %}
+
+        <!-- STEP 1: TRAVEL DETAILS -->
+        <section class="step step-1 active" data-step="1">
+          <div class="booking-form-grid">
+            <div class="form-group">
+              <label class="form-label" for="{{ booking_form.start_date.id_for_label }}">
+                <i class="fa fa-calendar-check-o"></i> Start Date <span style="color:#e53e3e;">*</span>
+              </label>
+              {{ booking_form.start_date }}
+              {% if booking_form.start_date.errors %}<div class="error-message">{{ booking_form.start_date.errors }}</div>{% endif %}
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="{{ booking_form.end_date.id_for_label }}">
+                <i class="fa fa-calendar-check-o"></i> End Date <span style="color:#e53e3e;">*</span>
+              </label>
+              {{ booking_form.end_date }}
+              {% if booking_form.end_date.errors %}<div class="error-message">{{ booking_form.end_date.errors }}</div>{% endif %}
+            </div>
+          </div>
+
+          <div class="booking-form-grid">
+            <div class="form-group">
+              <label class="form-label" for="{{ booking_form.number_of_adults.id_for_label }}">
+                <i class="fa fa-user"></i> Adults <span style="color:#e53e3e;">*</span>
+              </label>
+              {{ booking_form.number_of_adults }}
+              {% if booking_form.number_of_adults.errors %}<div class="error-message">{{ booking_form.number_of_adults.errors }}</div>{% endif %}
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="{{ booking_form.number_of_children.id_for_label }}">
+                <i class="fa fa-child"></i> Children
+              </label>
+              {{ booking_form.number_of_children }}
+              {% if booking_form.number_of_children.errors %}<div class="error-message">{{ booking_form.number_of_children.errors }}</div>{% endif %}
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="{{ booking_form.number_of_infants.id_for_label }}">
+              <i class="fa fa-baby"></i> Infants (under 3, free)
+            </label>
+            {{ booking_form.number_of_infants }}
+            {% if booking_form.number_of_infants.errors %}<div class="error-message">{{ booking_form.number_of_infants.errors }}</div>{% endif %}
+          </div>
+
+          <div class="booking-summary" id="priceSummary" style="display:none;">
+            <h3>💰 Price Summary</h3>
+            <div class="summary-item">
+              <span>Price per person</span>
+              <span>KES <span id="pricePerPerson">{{ safari.price_per_person|default:0|floatformat:2 }}</span></span>
+            </div>
+            <div class="summary-item">
+              <span>Child price</span>
+              <span>KES <span id="pricePerChild">{{ safari.price_child|default:0|floatformat:2 }}</span></span>
+            </div>
+            <div class="summary-item">
+              <span>Adults</span>
+              <span id="adultsCount">0</span>
+            </div>
+            <div class="summary-item">
+              <span>Children</span>
+              <span id="childrenCount">0</span>
+            </div>
+            <div class="summary-item">
+              <span>Infants</span>
+              <span id="infantsCount">0</span>
+            </div>
+            <div class="summary-item">
+              <span>Total</span>
+              <span class="total-price">KES <span id="totalPrice">0.00</span></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 2: CONTACT -->
+        <section class="step step-2" data-step="2">
+          <div class="booking-form-grid">
+            <div class="form-group">
+              <label class="form-label" for="{{ booking_form.guest_name.id_for_label }}">
+                Full Name <span style="color:#e53e3e;">*</span>
+              </label>
+              {{ booking_form.guest_name }}
+              {% if booking_form.guest_name.errors %}<div class="error-message">{{ booking_form.guest_name.errors }}</div>{% endif %}
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="{{ booking_form.guest_email.id_for_label }}">
+                Email <span style="color:#e53e3e;">*</span>
+              </label>
+              {{ booking_form.guest_email }}
+              {% if booking_form.guest_email.errors %}<div class="error-message">{{ booking_form.guest_email.errors }}</div>{% endif %}
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="{{ booking_form.guest_phone.id_for_label }}">
+                Phone <span style="color:#e53e3e;">*</span>
+              </label>
+              {{ booking_form.guest_phone }}
+              {% if booking_form.guest_phone.errors %}<div class="error-message">{{ booking_form.guest_phone.errors }}</div>{% endif %}
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="{{ booking_form.inquiry_type.id_for_label }}">
+                Inquiry Type
+              </label>
+              {{ booking_form.inquiry_type }}
+              {% if booking_form.inquiry_type.errors %}<div class="error-message">{{ booking_form.inquiry_type.errors }}</div>{% endif %}
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="{{ booking_form.message.id_for_label }}">
+              Message (Optional)
+            </label>
+            {{ booking_form.message }}
+            {% if booking_form.message.errors %}<div class="error-message">{{ booking_form.message.errors }}</div>{% endif %}
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="{{ booking_form.special_requests.id_for_label }}">
+              Special Requests (Optional)
+            </label>
+            {{ booking_form.special_requests }}
+            {% if booking_form.special_requests.errors %}<div class="error-message">{{ booking_form.special_requests.errors }}</div>{% endif %}
+          </div>
+
+          {% if booking_form.non_field_errors %}
+          <div class="error-message">{{ booking_form.non_field_errors }}</div>
+          {% endif %}
+        </section>
+
+        <!-- STEP 3: REVIEW -->
+        <section class="step step-3" data-step="3">
+          <h3 style="margin:0 0 1rem; color:var(--sheet-text); font-size:1.15rem;">Review your booking</h3>
+          <ul class="review-list" id="reviewList"></ul>
+          <div class="booking-summary" style="margin-top:1rem;">
+            <div class="summary-item" style="border:none; padding:0; margin:0;">
+              <span class="total-price">Total: KES <span id="reviewTotal">—</span></span>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <div class="sheet-footer">
+        <button type="button" class="btn btn-ghost" id="sheetBack" style="display:none;">
+          <i class="fa fa-arrow-left"></i> Back
+        </button>
+        <button type="button" class="btn btn-sheet-primary" id="sheetNext">
+          Next <i class="fa fa-arrow-right"></i>
+        </button>
+        <button type="submit" class="btn btn-sheet-primary" id="sheetConfirm" style="display:none;">
+          <i class="fa fa-calendar-check-o"></i> Confirm Booking
+        </button>
+      </div>
+    </form>
+  </aside>
+  {% endif %}
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'js/jquery-3.4.1.min.js' %}"></script>
+  <script src="{% static 'js/bootstrap.js' %}"></script>
+  <script src="{% static 'js/ekko-lightbox.min.js' %}"></script>
+  <script src="{% static 'js/custom.js' %}"></script>
+
+  <script>
+  $(document).ready(function() {
+    $(document).on('click', '[data-toggle="lightbox"]', function(event) {
+      event.preventDefault();
+      $(this).ekkoLightbox();
+    });
+  });
+  </script>
+
+<script>
+// ============================================
+// BACK PILL — return to previous same-site page
+// ============================================
+(function () {
+  var backPill = document.getElementById('backPill');
+  if (!backPill) return;
+
+  backPill.addEventListener('click', function (e) {
+    if (document.referrer) {
+      try {
+        var ref = new URL(document.referrer);
+        if (ref.origin === window.location.origin) {
+          e.preventDefault();
+          window.history.back();
+        }
+      } catch (_) {}
+    }
+  });
+})();
+</script>
+
+<script>
+// ============================================
+// IMAGE GALLERY — thumbnails only
+// ============================================
+function changeMainImage(imageUrl, element) {
+  var mainImage = document.getElementById('mainImage');
+  if (mainImage) {
+    mainImage.classList.remove('loaded');
+    mainImage.src = imageUrl;
+  }
+  document.querySelectorAll('.thumbnail-item').forEach(function(item) {
+    item.classList.remove('active');
+  });
+  if (element) element.classList.add('active');
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  var firstThumbnail = document.querySelector('.thumbnail-item');
+  if (firstThumbnail) firstThumbnail.classList.add('active');
+});
+</script>
+
+<script>
+// ============================================
+// SHARE BUTTON
+// ============================================
+document.addEventListener('DOMContentLoaded', function() {
+  function shareSafari(url, title, image, description) {
+    var fullUrl = window.location.origin + url;
+    if (navigator.share) {
+      navigator.share({
+        title: title,
+        text: description || ('Check out this safari on Bnb.co.ke: ' + title),
+        url: fullUrl,
+      }).catch(function(err) {
+        if (err.name === 'AbortError') return;
+        copyToClipboard(fullUrl, title);
+      });
+    } else {
+      copyToClipboard(fullUrl, title);
+    }
+  }
+
+  function copyToClipboard(text, title) {
+    navigator.clipboard.writeText(text).then(function() {
+      showNotification('Copied link to clipboard: ' + title);
+    }).catch(function(err) {
+      alert('Unable to copy. Please copy the URL manually: ' + text);
+    });
+  }
+
+  function showNotification(message) {
+    var notification = document.createElement('div');
+    notification.textContent = message;
+    notification.style.position = 'fixed';
+    notification.style.bottom = '20px';
+    notification.style.left = '50%';
+    notification.style.transform = 'translateX(-50%)';
+    notification.style.backgroundColor = '#333';
+    notification.style.color = '#fff';
+    notification.style.padding = '12px 24px';
+    notification.style.borderRadius = '30px';
+    notification.style.zIndex = '10000';
+    notification.style.fontSize = '14px';
+    notification.style.fontWeight = '500';
+    notification.style.boxShadow = '0 2px 10px rgba(0,0,0,0.2)';
+    document.body.appendChild(notification);
+    setTimeout(function() {
+      notification.style.opacity = '0';
+      setTimeout(function() { notification.remove(); }, 300);
+    }, 2000);
+  }
+
+  document.querySelectorAll('.share-btn').forEach(function(btn) {
+    btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      var url = this.getAttribute('data-url');
+      var title = this.getAttribute('data-title');
+      var image = this.getAttribute('data-image');
+      var description = this.getAttribute('data-description');
+      if (url && title) {
+        shareSafari(url, title, image, description);
+      }
+    });
+  });
+});
+</script>
+
+<script>
+// ============================================
+// BOOKING SHEET — progressive multi-step
+// ============================================
+(function () {
+  'use strict';
+
+  var sheet = document.getElementById('bookingSheet');
+  if (!sheet) return;
+
+  var backdrop    = document.getElementById('sheetBackdrop');
+  var closeBtn    = document.getElementById('sheetClose');
+  var form        = document.getElementById('bookingForm');
+  var steps       = sheet.querySelectorAll('.step');
+  var dots        = sheet.querySelectorAll('.step-dot');
+  var barFill     = document.getElementById('stepBarFill');
+  var backBtn     = document.getElementById('sheetBack');
+  var nextBtn     = document.getElementById('sheetNext');
+  var confirmBtn  = document.getElementById('sheetConfirm');
+  var reviewList  = document.getElementById('reviewList');
+  var reviewTotal = document.getElementById('reviewTotal');
+
+  var q = function (s) { return form.querySelector(s); };
+  var startDate  = q('[name="start_date"]');
+  var endDate    = q('[name="end_date"]');
+  var adultsEl   = q('[name="number_of_adults"]');
+  var childrenEl = q('[name="number_of_children"]');
+  var infantsEl  = q('[name="number_of_infants"]');
+  var nameEl     = q('[name="guest_name"]');
+  var emailEl    = q('[name="guest_email"]');
+  var phoneEl    = q('[name="guest_phone"]');
+  var msgEl      = q('[name="message"]');
+  var specialEl  = q('[name="special_requests"]');
+
+  // Defensive bail-out: if a required field is missing in the DOM, log
+  // a clear message instead of throwing a silent TypeError later.
+  if (!startDate || !endDate || !adultsEl || !nameEl || !emailEl || !phoneEl) {
+    console.error(
+      '[booking sheet] Required fields missing in the DOM. ' +
+      'Check the template matches SafariBookingForm fields: ' +
+      'start_date, end_date, number_of_adults, guest_name, guest_email, guest_phone.'
+    );
+    return;
+  }
+
+  var currentStep = 1;
+
+  // ============================================================
+  // OPEN / CLOSE
+  // ============================================================
+  function openSheet(step) {
+    step = step || 1;
+    document.body.classList.add('sheet-open');
+    backdrop.classList.add('open');
+    sheet.classList.add('open');
+    goToStep(step);
+    setTimeout(function () {
+      var first = sheet.querySelector('.step-' + step + ' .form-control');
+      if (first) first.focus();
+    }, 420);
+  }
+  function closeSheet() {
+    sheet.classList.remove('open');
+    backdrop.classList.remove('open');
+    document.body.classList.remove('sheet-open');
+  }
+
+  document.querySelectorAll('.js-open-sheet').forEach(function (btn) {
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      openSheet(1);
+    });
+  });
+
+  closeBtn.addEventListener('click', closeSheet);
+  backdrop.addEventListener('click', closeSheet);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && sheet.classList.contains('open')) closeSheet();
+  });
+
+  // ============================================================
+  // STEP NAVIGATION
+  // ============================================================
+  function goToStep(n) {
+    currentStep = n;
+    steps.forEach(function (s) {
+      s.classList.toggle('active', Number(s.dataset.step) === n);
+    });
+    dots.forEach(function (d) {
+      var num = Number(d.dataset.step);
+      d.classList.toggle('active', num === n);
+      d.classList.toggle('done', num < n);
+    });
+    barFill.style.width = ((n / 3) * 100) + '%';
+
+    backBtn.style.display    = n > 1 ? 'flex' : 'none';
+    nextBtn.style.display    = n < 3 ? 'flex' : 'none';
+    confirmBtn.style.display = n === 3 ? 'flex' : 'none';
+
+    if (n === 3) renderReview();
+
+    var body = sheet.querySelector('.sheet-body');
+    if (body) body.scrollTop = 0;
+  }
+
+  // ============================================================
+  // VALIDATION
+  // ============================================================
+  function validateStep1() {
+    if (!startDate.value) {
+      alert('Please pick a start date.');
+      return false;
+    }
+    if (!endDate.value) {
+      alert('Please pick an end date.');
+      return false;
+    }
+    if (new Date(endDate.value) < new Date(startDate.value)) {
+      alert('End date cannot be before start date.');
+      return false;
+    }
+    if (!adultsEl.value || Number(adultsEl.value) < 1) {
+      alert('At least 1 adult is required.');
+      return false;
+    }
+    return true;
+  }
+  function validateStep2() {
+    if (!nameEl.value.trim())  { nameEl.focus();  return false; }
+    if (!emailEl.value.trim()) { emailEl.focus(); return false; }
+    if (!phoneEl.value.trim()) { phoneEl.focus(); return false; }
+    return true;
+  }
+
+  nextBtn.addEventListener('click', function () {
+    if (currentStep === 1 && !validateStep1()) return;
+    if (currentStep === 2 && !validateStep2()) return;
+    if (currentStep < 3) goToStep(currentStep + 1);
+  });
+  backBtn.addEventListener('click', function () {
+    if (currentStep > 1) goToStep(currentStep - 1);
+  });
+
+  // ============================================================
+  // REVIEW RENDER
+  // ============================================================
+  function renderReview() {
+    var rows = [
+      ['Start date',       startDate.value || '—'],
+      ['End date',         endDate.value || '—'],
+      ['Adults',           adultsEl.value || '—'],
+      ['Children',         childrenEl ? (childrenEl.value || '0') : '0'],
+      ['Infants',          infantsEl ? (infantsEl.value || '0') : '0'],
+      ['Name',             nameEl.value || '—'],
+      ['Email',            emailEl.value || '—'],
+      ['Phone',            phoneEl.value || '—'],
+      ['Message',          msgEl ? (msgEl.value || '—') : '—'],
+      ['Special requests', specialEl ? (specialEl.value || '—') : '—'],
+    ];
+    reviewList.innerHTML = rows.map(function (pair) {
+      return '<li><span class="label">' + pair[0] +
+             '</span><span class="value">' + esc(String(pair[1])) +
+             '</span></li>';
+    }).join('');
+    reviewTotal.textContent =
+      document.getElementById('totalPrice')?.textContent || '0.00';
+  }
+  function esc(s) {
+    return s.replace(/[&<>"']/g, function (c) {
+      return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c];
+    });
+  }
+
+  // ============================================================
+  // PRICE CALCULATION
+  // ============================================================
+  var pricePerPerson = 0;
+  var pricePerChild  = 0;
+  var ppEl = document.getElementById('pricePerPerson');
+  var pcEl = document.getElementById('pricePerChild');
+  if (ppEl) pricePerPerson = parseFloat(ppEl.textContent.replace(/,/g, '')) || 0;
+  if (pcEl) pricePerChild  = parseFloat(pcEl.textContent.replace(/,/g, '')) || 0;
+
+  function calcTotal() {
+    var sum = document.getElementById('priceSummary');
+    if (!sum) return;
+    var adults   = parseInt(adultsEl.value || '0', 10);
+    var children = parseInt(childrenEl ? childrenEl.value : '0', 10) || 0;
+    var infants  = parseInt(infantsEl ? infantsEl.value : '0', 10) || 0;
+
+    if (!adults || adults < 1) {
+      sum.style.display = 'none';
+      return;
+    }
+    sum.style.display = 'block';
+    document.getElementById('adultsCount').textContent   = adults;
+    document.getElementById('childrenCount').textContent = children;
+    var infantsCountEl = document.getElementById('infantsCount');
+    if (infantsCountEl) infantsCountEl.textContent = infants;
+
+    // Infants are free by default — only adults + children count toward total
+    var total = (adults * pricePerPerson) + (children * pricePerChild);
+    document.getElementById('totalPrice').textContent =
+      total.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  function setupInputs() {
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    var todayISO = toISO(today);
+
+    if (startDate) {
+      startDate.min = todayISO;
+      startDate.addEventListener('change', function () {
+        if (endDate) {
+          endDate.min = startDate.value || todayISO;
+          if (endDate.value && endDate.value < startDate.value) {
+            endDate.value = '';
+          }
+        }
+        calcTotal();
+      });
+    }
+    if (endDate) {
+      endDate.min = (startDate && startDate.value) ? startDate.value : todayISO;
+      endDate.addEventListener('change', calcTotal);
+    }
+    if (adultsEl)   adultsEl.addEventListener('input', calcTotal);
+    if (childrenEl) childrenEl.addEventListener('input', calcTotal);
+    if (infantsEl)  infantsEl.addEventListener('input', calcTotal);
+
+    calcTotal();
+  }
+
+  function toISO(d) {
+    var y = d.getFullYear();
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var dd = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + dd;
+  }
+
+  // ============================================================
+  // DOUBLE-SUBMIT GUARD
+  // ============================================================
+  form.addEventListener('submit', function (e) {
+    if (!form.checkValidity()) { e.preventDefault(); return; }
+    confirmBtn.disabled = true;
+    confirmBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Sending...';
+    setTimeout(function () {
+      confirmBtn.disabled = false;
+      confirmBtn.innerHTML = '<i class="fa fa-calendar-check-o"></i> Confirm Booking';
+    }, 12000);
+  });
+
+  // ============================================================
+  // INIT
+  // ============================================================
+  document.addEventListener('DOMContentLoaded', function () {
+    setupInputs();
+    var hasErr = !!form.querySelector('.error-message');
+    if (hasErr) {
+      var contactErr =
+        nameEl.closest('.form-group')?.querySelector('.error-message') ||
+        emailEl.closest('.form-group')?.querySelector('.error-message') ||
+        phoneEl.closest('.form-group')?.querySelector('.error-message');
+      openSheet(contactErr ? 2 : 1);
+    }
+  });
+})();
+</script>
+
+{% endblock %}
